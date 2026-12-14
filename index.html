@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My-Diem Nguyen Pham</title>
+  <meta name="description" content="My-Diem Nguyen Pham — Machine learning for bioinformatics: cfDNA fragmentomics, TCR/MHC–peptide binding prediction." />
+  <link rel="icon" href="https://github.com/ddiem-ri-4D.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --text: #494e52;
+      --muted: #7a8288;
+      --link: #2f7f93;
+      --border: #f2f3f3;
+      --bg: #fff;
+      --accent: #52adc8;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 17px; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- top nav ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 10;
+    }
+    .masthead nav {
+      max-width: 1180px; margin: 0 auto; padding: .9rem 1.5rem;
+      display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap;
+    }
+    .masthead .site-title { font-weight: 700; color: var(--text); margin-right: auto; }
+    .masthead a { color: var(--text); font-size: .95rem; }
+    .masthead a:hover { color: var(--link); text-decoration: none; }
+
+    /* ---------- layout ---------- */
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem;
+      display: grid; grid-template-columns: 250px 1fr; gap: 3rem;
+    }
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; gap: 1.5rem; }
+      .sidebar { position: static !important; text-align: center; }
+      .sidebar ul { display: inline-block; text-align: left; }
+    }
+
+    /* ---------- sidebar ---------- */
+    .sidebar { position: sticky; top: 5rem; align-self: start; font-size: .9rem; }
+    .sidebar img.avatar {
+      width: 170px; height: 170px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #e5e7e8; padding: 4px; background: #fff;
+    }
+    .sidebar h3 { margin: .8rem 0 .2rem; font-size: 1.2rem; color: #313639; }
+    .sidebar .bio { color: var(--muted); margin: 0 0 .8rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: .35rem 0; }
+    .sidebar li i { width: 1.3rem; text-align: center; color: var(--muted); margin-right: .35rem; }
+    .sidebar li a { color: var(--text); }
+    .sidebar li a:hover { color: var(--link); }
+
+    /* ---------- main ---------- */
+    main h1 { font-size: 2rem; margin: 0 0 1rem; color: #313639; }
+    main h2 {
+      font-size: 1.35rem; margin: 2.4rem 0 1rem; padding-bottom: .4rem;
+      border-bottom: 1px solid #e5e7e8; color: #313639;
+    }
+    main h3.year { font-size: 1.05rem; color: var(--muted); margin: 1.6rem 0 .6rem; }
+    main p { margin: 0 0 1rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .82rem; padding: .15rem .65rem; border-radius: 999px;
+      background: #eef7fa; color: #2f7f93; border: 1px solid #d6edf3;
+    }
+
+    /* publications */
+    .pub { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; margin: 0 0 1.5rem; }
+    .pub .teaser {
+      height: 96px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .95rem; text-align: center; padding: .5rem; line-height: 1.2;
+    }
+    .pub .title { font-weight: 700; color: #313639; }
+    .pub .authors, .pub .venue { font-size: .92rem; }
+    .pub .venue { color: var(--muted); font-style: italic; }
+    .pub .links { font-size: .88rem; margin-top: .15rem; }
+    .pub .links a + a::before { content: " | "; color: var(--muted); }
+    @media (max-width: 560px) {
+      .pub { grid-template-columns: 1fr; }
+      .pub .teaser { height: 64px; }
+    }
+    .t-tcr { background: linear-gradient(135deg, #3a7bd5, #52adc8); }
+    .t-mhc { background: linear-gradient(135deg, #6a5acd, #9d7fe0); }
+    .t-cfdna { background: linear-gradient(135deg, #e0607e, #f0a35e); }
+
+    /* timeline lists */
+    .item { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+    .item .what { font-weight: 600; color: #313639; }
+    .item .where { color: var(--muted); font-size: .92rem; }
+    .item .when { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    @media (max-width: 560px) { .item { flex-direction: column; gap: 0; } }
+
+    /* footer */
+    footer {
+      max-width: 1180px; margin: 3rem auto 0; padding: 1.4rem 1.5rem 2rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--muted); margin-right: 1rem; }
+
+    .interest { margin: 0 0 .7rem; }
+    .interest b { color:#313639; }
+    .bul { margin:.3rem 0 0; padding-left:1.1rem; font-size:.93rem; }
+    .bul li { margin:.15rem 0; }
+    .item { flex-wrap: nowrap; }
+    .sub { font-size:1.05rem; color:#313639; margin:1.6rem 0 .7rem; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; color:#fff; background:#7a8288; border-radius:3px; padding:0 .35rem; margin-right:.4rem; vertical-align:1px; }
+    .skills { display:grid; grid-template-columns: 190px 1fr; gap:.35rem 1rem; font-size:.93rem; }
+    .skills dt { font-weight:600; color:#313639; }
+    .skills dd { margin:0; }
+    @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
+    .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
+    .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <nav>
+      <a class="site-title" href="#">Pham Nguyen My Diem</a>
+      <a href="#publications">Publications</a>
+      <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
+      <a href="#awards">Awards</a>
+      <a href="#skills">Skills</a>
+      <a href="cv.pdf">CV</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <img class="avatar" src="https://github.com/ddiem-ri-4D.png" alt="My-Diem Nguyen Pham" />
+      <h3>Pham Nguyen My Diem</h3>
+      <p class="bio">Senior Machine Learning Engineer · AI for Bioinformatics</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>Ho Chi Minh City, Vietnam</li>
+        <li><i class="fa-solid fa-building-columns"></i>Gene Solutions – Medical Genetics Institute</li>
+        <li><a href="mailto:mydiem1802@gmail.com"><i class="fa-solid fa-envelope"></i>Email</a></li>
+        <li><a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i>Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+        <li><a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i>LinkedIn</a></li>
+        <li><a href="cv.pdf"><i class="fa-solid fa-file-lines"></i>CV (PDF)</a></li>
+      </ul>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main>
+      <h1>Hi! I'm Diem</h1>
+      <p>
+        I am a Senior Machine Learning Engineer at <b>Gene Solutions – Medical Genetics Institute</b>
+        in Ho Chi Minh City, Vietnam. I develop machine learning and deep learning models for biological
+        and clinical data: sequencing (cfDNA, TCR-seq), protein structure, multi-omics and clinical variables.
+      </p>
+      <p>
+        My work spans non-invasive prenatal diagnostics, immunoinformatics and oncology drug response.
+        I focus on models that still work on new peptides, new patient cohorts and new sequencing
+        platforms, and on models whose predictions can be explained. I also build scalable HPC pipelines
+        that take thousands of samples from raw data to deployable models.
+      </p>
+      <p>
+        I received my M.Sc. (research-based, GPA 3.88/4.00) and B.Sc. in Computer Science from
+        the University of Science, Vietnam National University – Ho Chi Minh City.
+      </p>
+
+      <!-- ---------- Research interests ---------- -->
+      <h2 id="interests">Research Interests</h2>
+      <p class="interest"><b>Graph &amp; geometric deep learning</b> — GNNs, equivariant networks, multiresolution ML and deep generative models on graphs for TCR–peptide–MHC and neoantigen modeling.</p>
+      <p class="interest"><b>Drug discovery &amp; repurposing</b> — graph-based and multi-omics models for drug response prediction and mechanisms of action.</p>
+      <p class="interest"><b>AI for Science &amp; bioinformatics</b> — ML for cfDNA fragmentomics (preterm birth, gestational diabetes) and multi-omics analysis.</p>
+      <p class="interest"><b>Experimental design for protein and drug design</b> — choosing which edits to combine under a limited measurement budget.</p>
+      <p class="interest"><b>Medical &amp; explainable AI</b> — interpretable, clinically deployable models.</p>
+
+      <!-- ---------- Publications ---------- -->
+      <h2 id="publications">Publications</h2>
+      <p style="font-size:.9rem;color:#7a8288">See also <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ">Google Scholar</a>.</p>
+
+      <div class="sub">Preprints &amp; submitted manuscripts</div>
+
+      <div class="pub">
+        <div class="teaser t-mhc">CALFP-MHC</div>
+        <div>
+          <div class="title">CALFP-MHC: Interpretable pan-allelic prediction of peptide–MHC binding and presentation using chemically grounded fingerprints and contrastive learning</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, T.-K.-C. Ho, H.-N. Nguyen, L.-S. Tran, M.-D. Phan, V. Nguyen</div>
+          <div class="venue">bioRxiv preprint, 2026</div>
+          <div class="links"><a href="https://doi.org/10.64898/2026.08.10.743877">bioRxiv</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-cfdna">cfDNA<br/>Preterm birth</div>
+        <div>
+          <div class="title">Genome-wide fragmentomics profiling of cell-free DNA enables first-trimester prediction of preterm birth: a multi-center study</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, M.-T. T. Phan, N.-T. Tran, et al.</div>
+          <div class="venue">Submitted, 2026</div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-gdm">cfDNA<br/>GDM</div>
+        <div>
+          <div class="title">Unlocking NIPT for early prediction of gestational diabetes through cell-free DNA fragmentomics</div>
+          <div class="authors"><b>M.-D. N. Pham</b>*, B.-M. T. Nguyen*, N.-T. Tran, et al. (*equal contribution)</div>
+          <div class="venue">Submitted, 2026</div>
+        </div>
+      </div>
+
+      <div class="sub">Journal articles</div>
+
+      <div class="pub">
+        <div class="teaser t-cfdna">cfDNA<br/>Preterm birth</div>
+        <div>
+          <div class="title">First-trimester non-invasive prediction of preterm birth using cell-free DNA fragmentomics</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, M.-T. T. Phan, N.-T. Tran, et al.</div>
+          <div class="venue">AJOG Global Reports, 2026</div>
+          <div class="links"><a href="https://doi.org/10.1016/j.xagr.2026.100692">Paper</a><a href="https://pubmed.ncbi.nlm.nih.gov/42859453/">PubMed</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-neo">TCRβ<br/>Neoantigen</div>
+        <div>
+          <div class="title">The T cell receptor β chain repertoire of tumor infiltrating lymphocytes improves neoantigen prediction</div>
+          <div class="authors">T. M. Q. Pham, T. N. Nguyen, …, <b>M.-D. N. Pham</b>, et al.</div>
+          <div class="venue">eLife, 2024</div>
+          <div class="links"><a href="https://doi.org/10.7554/eLife.94658">Paper</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-tcr">epiTCR-KDA</div>
+        <div>
+          <div class="title">epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, C. Tran-To Su, T.-N. Nguyen, et al.</div>
+          <div class="venue">Bioinformatics Advances, 2024 · M.Sc. thesis work</div>
+          <div class="links"><a href="https://doi.org/10.1093/bioadv/vbae190">Paper</a><a href="https://pubmed.ncbi.nlm.nih.gov/39678207/">PubMed</a><a href="https://github.com/ddiem-ri-4D/epiTCR-KDA">Code</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-tcr">epiTCR</div>
+        <div>
+          <div class="title">epiTCR: a highly sensitive predictor for TCR–peptide binding</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, T.-N. Nguyen, L. S. Tran, et al.</div>
+          <div class="venue">Bioinformatics, 2023</div>
+          <div class="links"><a href="https://doi.org/10.1093/bioinformatics/btad284">Paper</a><a href="https://pubmed.ncbi.nlm.nih.gov/37094220/">PubMed</a><a href="https://github.com/ddiem-ri-4D/epiTCR">Code</a></div>
+        </div>
+      </div>
+
+      <div class="sub">Conference abstracts</div>
+
+      <div class="pub">
+        <div class="teaser t-neo">NEXNEO</div>
+        <div>
+          <div class="title">Clinical validation of NEXNEO: a personalized pipeline for neoantigen prioritization</div>
+          <div class="authors">M. C. Nguyen, L. S. Tran, D. T. P. Tran, T. B. Q. Nguyen, T. Nguyen, <b>M.-D. N. Pham</b>, L. H. Le-Ngoc, V. Nguyen, S. T. Tran Nguyen, L. V. Nguyen Dinh</div>
+          <div class="venue">ESMO Open, Vol. 11, Abstract 209RO, 2026</div>
+          <div class="links"><a href="https://doi.org/10.1016/j.esmoop.2026.107844">Abstract</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-tcr">epiTCR-CLFP</div>
+        <div>
+          <div class="title">epiTCR-CLFP: empowering personalized cancer vaccines through AI-enabled neoantigen and TCR matching</div>
+          <div class="authors"><b>M.-D. N. Pham</b>, T. M. Q. Pham, M.-D. Phan, V. Nguyen, et al.</div>
+          <div class="venue">ESMO Open, Vol. 10, Abstract 54P, 2025 · ESMO TAT Congress, Hong Kong</div>
+          <div class="links"><a href="https://doi.org/10.1016/j.esmoop.2025.105403">Abstract</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-neo">TCR<br/>Repertoire</div>
+        <div>
+          <div class="title">Integrating patient TCR repertoires for precision neoantigen selection and prioritization in personalized cancer vaccines</div>
+          <div class="authors">T. Nguyen, D. T. P. Tran, <b>M.-D. N. Pham</b>, Q. T. M. Pham, V. Nguyen, D. Phan</div>
+          <div class="venue">ESMO Open, Vol. 10, Abstract 55P, 2025</div>
+          <div class="links"><a href="https://doi.org/10.1016/j.esmoop.2025.105404">Abstract</a></div>
+        </div>
+      </div>
+
+      <div class="pub">
+        <div class="teaser t-neo">Long<br/>peptides</div>
+        <div>
+          <div class="title">Improving neoantigen prediction using long immunogenic peptides</div>
+          <div class="authors">K. C. Ho, <b>M.-D. N. Pham</b>, D. Phan, V. Nguyen</div>
+          <div class="venue">ESMO Open, Vol. 10, Abstract 61P, 2025</div>
+          <div class="links"><a href="https://doi.org/10.1016/j.esmoop.2025.105410">Abstract</a></div>
+        </div>
+      </div>
+
+      <!-- ---------- Experience ---------- -->
+      <h2 id="experience">Experience</h2>
+
+      <div class="item">
+        <div>
+          <div class="what">Senior Machine Learning Engineer</div>
+          <div class="where">Gene Solutions – Medical Genetics Institute, Ho Chi Minh City</div>
+          <ul class="bul">
+            <li>ML models combining cfDNA fragmentomic features and clinical variables to predict preterm birth and classify gestational diabetes from first-trimester NIPT data, validated in a multi-center study.</li>
+            <li>Scalable HPC pipelines for cfDNA, NIPT and neoantigen analysis, taking thousands of samples from raw sequencing data to model-ready inputs and predictions.</li>
+            <li>Found and reduced batch effects from reagent, sequencing-platform, clinic and sample-collection changes, so models stay accurate on new cohorts; worked with the R&amp;D wet lab to trace sources of technical variation.</li>
+            <li>Deep learning models for TCR–peptide binding (epiTCR, epiTCR-KDA); structure-aware dihedral-angle features and knowledge distillation raised unseen-peptide AUC from 0.75 to 0.91.</li>
+            <li>Neoantigen prioritization (NEXNEO) and interpretable pan-allelic peptide–MHC binding and presentation prediction (CALFP-MHC).</li>
+            <li>Oncology drug response modeling (IC50 and responder phenotypes) from multi-omics and structure-aware features.</li>
+          </ul>
+        </div>
+        <div class="when">2022 – present</div>
+      </div>
+
+      <div class="item">
+        <div>
+          <div class="what">Teaching Assistant</div>
+          <div class="where">VNUHCM – University of Science, Ho Chi Minh City</div>
+          <ul class="bul">
+            <li>Data Structures and Algorithms, Machine Learning and AI courses; designed lab sessions, tutorials and problem sets.</li>
+          </ul>
+        </div>
+        <div class="when">2021 – 2022</div>
+      </div>
+
+      <div class="item">
+        <div>
+          <div class="what">Data Engineer</div>
+          <div class="where">Shopee Vietnam, Ho Chi Minh City</div>
+          <ul class="bul">
+            <li>Large-scale production data pipelines; ML for sentiment analysis on real-world review data.</li>
+          </ul>
+        </div>
+        <div class="when">2021 – 2022</div>
+      </div>
+
+      <div class="item">
+        <div>
+          <div class="what">Data Engineer</div>
+          <div class="where">Intel Vietnam, Ho Chi Minh City</div>
+          <ul class="bul">
+            <li>Python ETL pipelines and SQL workflows for large-scale test and validation data; failure-pattern analysis with engineers.</li>
+          </ul>
+        </div>
+        <div class="when">2020 – 2021</div>
+      </div>
+
+      <!-- ---------- Education ---------- -->
+      <h2 id="education">Education</h2>
+
+      <div class="item">
+        <div>
+          <div class="what">Master of Computer Science (research-based programme)</div>
+          <div class="where">VNUHCM – University of Science · GPA 3.88/4.00</div>
+          <ul class="bul">
+            <li>Excellence Scholarship for Master's Studies (2022–2024)</li>
+            <li>Thesis: Knowledge distillation from dihedral angles of 3D structure for TCR–peptide binding prediction (published as epiTCR-KDA, <i>Bioinformatics Advances</i>, 2024)</li>
+          </ul>
+        </div>
+        <div class="when">2022 – 2024</div>
+      </div>
+
+      <div class="item">
+        <div>
+          <div class="what">Bachelor of Information Technology (Computer Science major)</div>
+          <div class="where">VNUHCM – University of Science · GPA 3.59/4.00</div>
+          <ul class="bul">
+            <li>Associate of Science in IT (2017–2020), then articulation Bachelor (2020–2022)</li>
+            <li>Merit-Based University Scholarship (2017–2022)</li>
+          </ul>
+        </div>
+        <div class="when">2017 – 2022</div>
+      </div>
+
+      <!-- ---------- Awards ---------- -->
+      <h2 id="awards">Awards</h2>
+      <div class="item"><div class="what">Best Employee of the Year, Gene Solutions Vietnam</div><div class="when">2025</div></div>
+      <div class="item"><div><div class="what">Cao Minh Thi Scholarship, HUTECH</div><div class="where">Awarded to 24 outstanding students, graduate students and PhD candidates across universities in Ho Chi Minh City</div></div><div class="when">2025</div></div>
+      <div class="item"><div class="what">Merit-Based Travel Grant, ESMO Targeted Anticancer Therapies (TAT) Congress, Hong Kong</div><div class="when">2025</div></div>
+      <div class="item"><div class="what">Excellence Scholarship for Master's Studies</div><div class="when">2022 – 2024</div></div>
+      <div class="item"><div class="what">Merit-Based University Scholarship</div><div class="when">2017 – 2022</div></div>
+      <div class="item"><div class="what">Top 4, Qualifying Round, Digital Race Contest (Team N0THING, FPT)</div><div class="when">2017 – 2018</div></div>
+
+      <!-- ---------- Skills ---------- -->
+      <h2 id="skills">Skills</h2>
+      <dl class="skills">
+        <dt>Programming</dt><dd>Python, R, Bash, SQL</dd>
+        <dt>Machine learning</dt><dd>Deep learning, GNNs, equivariant networks, graph generative models, multiresolution learning, contrastive learning, Transformers, knowledge distillation</dd>
+        <dt>Frameworks</dt><dd>PyTorch, TensorFlow, scikit-learn, Hugging Face</dd>
+        <dt>Computational biology</dt><dd>cfDNA fragmentomics, TCR/neoantigen modeling, drug response prediction &amp; repurposing</dd>
+        <dt>Bioinformatics</dt><dd>Short-read NGS, low-pass WGS, WGS/WES, RNA-seq, TCR-seq, multi-omics; BWA, SAMtools, BEDtools, GATK, fastp, MultiQC</dd>
+        <dt>Statistics &amp; omics</dt><dd>Batch-effect correction (ComBat, limma), PCA/UMAP, survival analysis, multi-cohort validation</dd>
+        <dt>Structural modeling</dt><dd>PyMOL, MODELLER, Rosetta, AutoDock, Chimera, AlphaFold</dd>
+        <dt>Systems</dt><dd>Linux, HPC (Slurm), Snakemake/Nextflow, Docker, Git</dd>
+      </dl>
+    </main>
+  </div>
+
+<footer>
+    <div>
+      <a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i> Scholar</a>
+      <a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i> ORCID</a>
+      <a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+    <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+
+</body>
+</html>
