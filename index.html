@@ -135,6 +135,26 @@
     .thumb:hover { border-color:#52adc8; }
     .pub { grid-template-columns: 190px 1fr !important; }
     @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
+
+    /* ---- publication cards v2 ---- */
+    .pub { grid-template-columns: 230px 1fr !important; gap: 1.4rem !important; align-items: center;
+           padding: 1.1rem 0; margin: 0 !important; border-bottom: 1px solid #eef0f1; }
+    .pub:last-of-type { border-bottom: none; }
+    .thumb { height: 150px !important; background: #fafbfb !important; border: 1px solid #e5e7e8; border-radius: 8px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .15s, transform .15s; padding: 6px !important; }
+    .thumb:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .pub .title { font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+    .pub .authors { color: #5b6268; margin-bottom: .15rem; }
+    .pub .venue { font-style: normal !important; font-weight: 700 !important; color: #2f7f93 !important; }
+    .pub .venue .note { font-weight: 400; color: var(--muted); }
+    .pub .links { margin-top: .5rem !important; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pub .links a + a::before { content: none !important; }
+    .pub .links a { font-size: .82rem; padding: .12rem .7rem; border: 1px solid #c9dfe5; border-radius: 4px;
+                    color: #2f7f93; background: #fff; text-decoration: none; }
+    .pub .links a:hover { background: #2f7f93; color: #fff; border-color: #2f7f93; }
+    .sub { font-weight: 700; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em;
+           font-size: .85rem !important; margin: 2rem 0 .2rem !important; }
+    @media (max-width:640px){ .pub{grid-template-columns:1fr !important;} .thumb{height:190px !important;} }
   </style>
 </head>
 <body>
@@ -246,7 +266,7 @@
         <div>
           <div class="title">epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction</div>
           <div class="authors"><b>M.-D. N. Pham</b>, C. Tran-To Su, T.-N. Nguyen, et al.</div>
-          <div class="venue">Bioinformatics Advances, 2024 · M.Sc. thesis work</div>
+          <div class="venue">Bioinformatics Advances, 2024 <span class="note">· M.Sc. thesis</span></div>
           <div class="links"><a href="https://doi.org/10.1093/bioadv/vbae190">Paper</a><a href="https://pubmed.ncbi.nlm.nih.gov/39678207/">PubMed</a><a href="https://github.com/ddiem-ri-4D/epiTCR-KDA">Code</a></div>
         </div>
       </div>
@@ -278,7 +298,7 @@
         <div>
           <div class="title">epiTCR-CLFP: empowering personalized cancer vaccines through AI-enabled neoantigen and TCR matching</div>
           <div class="authors"><b>M.-D. N. Pham</b>, T. M. Q. Pham, M.-D. Phan, V. Nguyen, et al.</div>
-          <div class="venue">ESMO Open, Vol. 10, Abstract 54P, 2025 · ESMO TAT Congress, Hong Kong</div>
+          <div class="venue">ESMO Open, Vol. 10, Abstract 54P, 2025 <span class="note">· ESMO TAT, Hong Kong</span></div>
           <div class="links"><a href="https://doi.org/10.1016/j.esmoop.2025.105403">Abstract</a></div>
         </div>
       </div>
