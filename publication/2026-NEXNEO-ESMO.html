@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+    <script>
+    (function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Clinical validation of NEXNEO: A personalized pipeline for neoantigen prioritization - Pham Nguyen My Diem</title>
   <meta name="description" content="My-Diem Nguyen Pham — Machine learning for bioinformatics: cfDNA fragmentomics, TCR/MHC–peptide binding prediction." />
@@ -168,6 +171,34 @@
     .sidebar .fa-github { color: #181717 !important; }
     .sidebar .fa-linkedin { color: #0A66C2 !important; }
     .sidebar .fa-file-lines { color: #E5252A !important; }
+
+    /* ---------- theme toggle + dark mode ---------- */
+    .theme-btn { background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--text);
+                 padding: .2rem .45rem; border-radius: 6px; line-height: 1; }
+    .theme-btn:hover { background: rgba(127,127,127,.15); }
+    html[data-theme="dark"] body { background: #1b1f23; color: #c9ced3; }
+    html[data-theme="dark"] .masthead { background: rgba(27,31,35,.96); border-color: #2c3238; }
+    html[data-theme="dark"] .masthead a, html[data-theme="dark"] .theme-btn,
+    html[data-theme="dark"] .sidebar li a { color: #d4d8dc; }
+    html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] .sidebar h3,
+    html[data-theme="dark"] .pub .title, html[data-theme="dark"] .pub .title a,
+    html[data-theme="dark"] .pubpage .auth b, html[data-theme="dark"] .pub .authors b, html[data-theme="dark"] main b { color: #eef0f2; }
+    html[data-theme="dark"] main h2 { border-color: #2c3238; }
+    html[data-theme="dark"] a { color: #6cc4dc; }
+    html[data-theme="dark"] .pub { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .authors, html[data-theme="dark"] .pubpage .auth { color: #aab1b7; }
+    html[data-theme="dark"] .pub .venue { color: #6cc4dc !important; }
+    html[data-theme="dark"] .thumb, html[data-theme="dark"] .pubpage .figbox { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .links a, html[data-theme="dark"] .pubpage .btns a, html[data-theme="dark"] .pubpage summary {
+      background: transparent; border-color: #3a5560; color: #6cc4dc; }
+    html[data-theme="dark"] .pub .links a:hover, html[data-theme="dark"] .pubpage .btns a:hover, html[data-theme="dark"] .pubpage summary:hover {
+      background: #2f7f93; color: #fff; }
+    html[data-theme="dark"] .pubpage pre { background: #22272c; border-color: #2c3238; color: #c9ced3; }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager > *:first-child { border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar img.avatar { background: #1b1f23; border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar .fa-github { color: #e6e6e6 !important; }
+    html[data-theme="dark"] .sidebar .fa-building-columns { color: #7fa8d6 !important; }
+    html[data-theme="dark"] footer { border-color: #2c3238; }
   </style>
 
   <style>
@@ -205,6 +236,7 @@
       <a class="site-title" href="../index.html">Pham Nguyen My Diem</a>
       <a href="../index.html#publications">Publications</a>
       <a href="../cv.pdf">CV</a>
+      <button class="theme-btn" id="theme-toggle" title="toggle theme" aria-label="toggle theme"><i class="fa-solid fa-sun"></i></button>
     </nav>
   </header>
 
@@ -256,5 +288,20 @@
     <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
   </footer>
 
+
+  <script>
+    (function(){
+      var b=document.getElementById('theme-toggle'); if(!b) return;
+      function icon(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+        b.innerHTML=d?'<i class="fa-solid fa-moon"></i>':'<i class="fa-solid fa-sun"></i>';}
+      icon();
+      b.addEventListener('click',function(){
+        var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',d);
+        try{localStorage.setItem('theme',d);}catch(e){}
+        icon();
+      });
+    })();
+  </script>
 </body>
 </html>
