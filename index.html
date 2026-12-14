@@ -129,6 +129,12 @@
     @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
     .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
     .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+
+    .thumb { display:flex; align-items:center; justify-content:center; height:120px; border:1px solid #e5e7e8; border-radius:6px; background:#fff; overflow:hidden; padding:4px; }
+    .thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+    .thumb:hover { border-color:#52adc8; }
+    .pub { grid-template-columns: 190px 1fr !important; }
+    @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
   </style>
 </head>
 <body>
@@ -186,7 +192,7 @@
       <div class="sub">Preprints &amp; submitted manuscripts</div>
 
       <div class="pub">
-        <div class="teaser t-mhc">CALFP-MHC</div>
+        <a class="thumb" href="images/CALFP-MHC.png" target="_blank"><img src="images/CALFP-MHC.png" alt="CALFP-MHC figure" loading="lazy"/></a>
         <div>
           <div class="title">CALFP-MHC: Interpretable pan-allelic prediction of peptide–MHC binding and presentation using chemically grounded fingerprints and contrastive learning</div>
           <div class="authors"><b>M.-D. N. Pham</b>, T.-K.-C. Ho, H.-N. Nguyen, L.-S. Tran, M.-D. Phan, V. Nguyen</div>
@@ -216,7 +222,7 @@
       <div class="sub">Journal articles</div>
 
       <div class="pub">
-        <div class="teaser t-cfdna">cfDNA<br/>Preterm birth</div>
+        <a class="thumb" href="images/PretermBirth.png" target="_blank"><img src="images/PretermBirth.png" alt="Preterm birth study workflow" loading="lazy"/></a>
         <div>
           <div class="title">First-trimester non-invasive prediction of preterm birth using cell-free DNA fragmentomics</div>
           <div class="authors"><b>M.-D. N. Pham</b>, M.-T. T. Phan, N.-T. Tran, et al.</div>
@@ -226,7 +232,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-neo">TCRβ<br/>Neoantigen</div>
+        <a class="thumb" href="images/TCRbeta-eLife.png" target="_blank"><img src="images/TCRbeta-eLife.png" alt="TCRbeta-eLife figure" loading="lazy"/></a>
         <div>
           <div class="title">The T cell receptor β chain repertoire of tumor infiltrating lymphocytes improves neoantigen prediction</div>
           <div class="authors">T. M. Q. Pham, T. N. Nguyen, …, <b>M.-D. N. Pham</b>, et al.</div>
@@ -236,7 +242,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-tcr">epiTCR-KDA</div>
+        <a class="thumb" href="images/epiTCR-KDA.png" target="_blank"><img src="images/epiTCR-KDA.png" alt="epiTCR-KDA figure" loading="lazy"/></a>
         <div>
           <div class="title">epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction</div>
           <div class="authors"><b>M.-D. N. Pham</b>, C. Tran-To Su, T.-N. Nguyen, et al.</div>
@@ -246,7 +252,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-tcr">epiTCR</div>
+        <a class="thumb" href="images/epiTCR.png" target="_blank"><img src="images/epiTCR.png" alt="epiTCR figure" loading="lazy"/></a>
         <div>
           <div class="title">epiTCR: a highly sensitive predictor for TCR–peptide binding</div>
           <div class="authors"><b>M.-D. N. Pham</b>, T.-N. Nguyen, L. S. Tran, et al.</div>
@@ -258,7 +264,7 @@
       <div class="sub">Conference abstracts</div>
 
       <div class="pub">
-        <div class="teaser t-neo">NEXNEO</div>
+        <a class="thumb" href="images/NEXNEO.png" target="_blank"><img src="images/NEXNEO.png" alt="NEXNEO figure" loading="lazy"/></a>
         <div>
           <div class="title">Clinical validation of NEXNEO: a personalized pipeline for neoantigen prioritization</div>
           <div class="authors">M. C. Nguyen, L. S. Tran, D. T. P. Tran, T. B. Q. Nguyen, T. Nguyen, <b>M.-D. N. Pham</b>, L. H. Le-Ngoc, V. Nguyen, S. T. Tran Nguyen, L. V. Nguyen Dinh</div>
@@ -268,7 +274,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-tcr">epiTCR-CLFP</div>
+        <a class="thumb" href="images/epiTCR-CLFP.png" target="_blank"><img src="images/epiTCR-CLFP.png" alt="epiTCR-CLFP figure" loading="lazy"/></a>
         <div>
           <div class="title">epiTCR-CLFP: empowering personalized cancer vaccines through AI-enabled neoantigen and TCR matching</div>
           <div class="authors"><b>M.-D. N. Pham</b>, T. M. Q. Pham, M.-D. Phan, V. Nguyen, et al.</div>
@@ -278,7 +284,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-neo">TCR<br/>Repertoire</div>
+        <a class="thumb" href="images/TCR-Repertoires.png" target="_blank"><img src="images/TCR-Repertoires.png" alt="TCR-Repertoires figure" loading="lazy"/></a>
         <div>
           <div class="title">Integrating patient TCR repertoires for precision neoantigen selection and prioritization in personalized cancer vaccines</div>
           <div class="authors">T. Nguyen, D. T. P. Tran, <b>M.-D. N. Pham</b>, Q. T. M. Pham, V. Nguyen, D. Phan</div>
@@ -288,7 +294,7 @@
       </div>
 
       <div class="pub">
-        <div class="teaser t-neo">Long<br/>peptides</div>
+        <a class="thumb" href="images/LongPeptides.png" target="_blank"><img src="images/LongPeptides.png" alt="LongPeptides figure" loading="lazy"/></a>
         <div>
           <div class="title">Improving neoantigen prediction using long immunogenic peptides</div>
           <div class="authors">K. C. Ho, <b>M.-D. N. Pham</b>, D. Phan, V. Nguyen</div>
