@@ -254,6 +254,26 @@
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
   </style>
 
 </head>
@@ -292,37 +312,37 @@
       <div class="post" data-cat="math">
         <div class="num">4.</div>
         <div>
-          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">Your Model Aced the Test. It Just Memorised the Answers.</a></div>
-          <div class="meta">December 2026 &middot; 6 min read</div>
-          <div class="dek">An AUC of 1.00 on seen peptides and 0.91 on unseen ones is not a small gap — it is two different problems wearing the same coat. A look at why generalisation is still the hard part of TCR–peptide prediction, and at one cheap number that tells you when to worry.</div>
-          <div class="ptags"><span>generalisation</span><span>TCR–peptide</span><span>benchmarks</span></div>
+          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">Nothing Is Near Anything: The Geometry Behind Your Unseen-Data Collapse</a></div>
+          <div class="meta">December 2026 &middot; 7 min read</div>
+          <div class="dek">Why does cosine similarity to the training set predict whether a model will fail? Because in 380 dimensions almost every pair of vectors is almost orthogonal, and a training set of ten million barely dents that. Here is the exact density, the tail probabilities, and two figures you can drag.</div>
+          <div class="ptags"><span>concentration of measure</span><span>generalisation</span><span>TCR–peptide</span></div>
         </div>
       </div>
       <div class="post" data-cat="bio">
         <div class="num">3.</div>
         <div>
-          <div class="ptitle"><a href="what-broken-dna-remembers.html">What a Broken Piece of DNA Remembers</a></div>
-          <div class="meta">December 2026 &middot; 6 min read</div>
-          <div class="dek">Cell-free DNA in blood is not random debris. The length of each fragment, and the few bases at its ends, carry a record of the cell it came from — which is why fragmentomics is quietly escaping oncology and turning up in liver disease and pregnancy.</div>
-          <div class="ptags"><span>cfDNA</span><span>fragmentomics</span><span>NIPT</span></div>
+          <div class="ptitle"><a href="what-broken-dna-remembers.html">There Is a Fourier Transform Hiding in Your Fragment Lengths</a></div>
+          <div class="meta">December 2026 &middot; 5 min read</div>
+          <div class="dek">The 10 bp ripple on a cell-free DNA length histogram is not an artefact — it is the pitch of the double helix, leaking into a size distribution. Here is how to pull it out, what the frequency resolution costs you, and how many fragments you need before it rises above counting noise.</div>
+          <div class="ptags"><span>cfDNA</span><span>spectral analysis</span><span>signal-to-noise</span></div>
         </div>
       </div>
       <div class="post" data-cat="math">
         <div class="num">2.</div>
         <div>
-          <div class="ptitle"><a href="soft-labels-knowledge-distillation.html">Soft Labels, or How a Small Model Learns What a Big One Knows</a></div>
-          <div class="meta">November 2026 &middot; 5 min read</div>
-          <div class="dek">Knowledge distillation works because a confident wrong answer is more informative than a correct one. A short, friendly tour of temperature, KL divergence, and why the student sometimes beats the teacher.</div>
-          <div class="ptags"><span>knowledge distillation</span><span>KL divergence</span><span>model compression</span></div>
+          <div class="ptitle"><a href="soft-labels-knowledge-distillation.html">The Distillation Gradient, and Why T² Is Not a Detail</a></div>
+          <div class="meta">December 2026 &middot; 4 min read</div>
+          <div class="dek">Differentiate the distillation loss and two things fall out: the gradient is a plain difference of softened probabilities, and as the temperature rises it converges on matching logits directly. Both are worth seeing, and the second explains the factor everyone copies without knowing why.</div>
+          <div class="ptags"><span>knowledge distillation</span><span>KL divergence</span><span>gradients</span></div>
         </div>
       </div>
       <div class="post" data-cat="cs">
         <div class="num">1.</div>
         <div>
-          <div class="ptitle"><a href="specialists-still-win.html">The Specialist Still Wins (For Now)</a></div>
+          <div class="ptitle"><a href="specialists-still-win.html">AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</a></div>
           <div class="meta">November 2026 &middot; 5 min read</div>
-          <div class="dek">Foundation models are eating every field, and biology is supposedly next. The 2026 evaluations tell a more interesting story: purpose-built tools keep winning on specific tasks, and the reason is the same thing that breaks everything else — generalisation.</div>
-          <div class="ptags"><span>foundation models</span><span>ESM</span><span>evaluation</span></div>
+          <div class="dek">ROC-AUC is exactly the Mann–Whitney U statistic, and that single identity explains both of its famous failures: it does not move when your classes are imbalanced, and it goes up when you make the negatives easier. If your non-binders come from random pairing, both apply.</div>
+          <div class="ptags"><span>AUC</span><span>Mann–Whitney</span><span>negative sampling</span></div>
         </div>
       </div>
     </main>
