@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your 1.6 Million Rows Are Sixty Epitopes &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A blog post applying Hill numbers and Shannon diversity to a TCR-peptide training set, showing that 1.6 million rows across 2000 epitopes have the effective diversity of about 60 epitopes, that 92 percent of epitopes contain no positive examples, and that negative examples were generated to a fixed per-epitope quota.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+    :root {
+      --text: #494e52;
+      --muted: #7a8288;
+      --link: #2f7f93;
+      --border: #f2f3f3;
+      --bg: #fff;
+      --accent: #52adc8;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- top nav ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 10;
+    }
+    .masthead nav {
+      max-width: 1180px; margin: 0 auto; padding: .9rem 1.5rem;
+      display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap;
+    }
+    .masthead .site-title { font-weight: 700; color: var(--text); margin-right: auto; }
+    .masthead a { color: var(--text); font-size: 1rem; }
+    .masthead a:hover { color: var(--link); text-decoration: none; }
+
+    /* ---------- layout ---------- */
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem;
+      display: grid; grid-template-columns: 270px 1fr; gap: 3rem;
+    }
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; gap: 1.5rem; }
+      .sidebar { position: static !important; text-align: center; }
+      .sidebar ul { display: inline-block; text-align: left; }
+    }
+
+    /* ---------- sidebar ---------- */
+    .sidebar { position: sticky; top: 5rem; align-self: start; font-size: 1rem; }
+    .sidebar img.avatar {
+      width: 170px; height: 170px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #e5e7e8; padding: 4px; background: #fff;
+    }
+    .sidebar h3 { margin: .8rem 0 .2rem; font-size: 1.3rem; color: #313639; }
+    .sidebar .bio { color: var(--muted); margin: 0 0 .8rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: .35rem 0; }
+    .sidebar li i { width: 1.3rem; text-align: center; color: var(--muted); margin-right: .35rem; }
+    .sidebar li a { color: var(--text); }
+    .sidebar li a:hover { color: var(--link); }
+
+    /* ---------- main ---------- */
+    main h1 { font-size: 2rem; margin: 0 0 1rem; color: #313639; }
+    main h2 {
+      font-size: 1.35rem; margin: 2.4rem 0 1rem; padding-bottom: .4rem;
+      border-bottom: 1px solid #e5e7e8; color: #313639;
+    }
+    main h3.year { font-size: 1.05rem; color: var(--muted); margin: 1.6rem 0 .6rem; }
+    main p { margin: 0 0 1rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .82rem; padding: .15rem .65rem; border-radius: 999px;
+      background: #eef7fa; color: #2f7f93; border: 1px solid #d6edf3;
+    }
+
+    /* publications */
+    .pub { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; margin: 0 0 1.5rem; }
+    .pub .teaser {
+      height: 96px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .95rem; text-align: center; padding: .5rem; line-height: 1.2;
+    }
+    .pub .title { font-weight: 700; color: #313639; }
+    .pub .authors, .pub .venue { font-size: 1rem; }
+    .pub .venue { color: #313639; font-style: italic; font-weight: 700; }
+    .pub .links { font-size: .95rem; margin-top: .15rem; }
+    .pub .links a + a::before { content: " | "; color: var(--muted); }
+    @media (max-width: 560px) {
+      .pub { grid-template-columns: 1fr; }
+      .pub .teaser { height: 64px; }
+    }
+    .t-tcr { background: linear-gradient(135deg, #3a7bd5, #52adc8); }
+    .t-mhc { background: linear-gradient(135deg, #6a5acd, #9d7fe0); }
+    .t-cfdna { background: linear-gradient(135deg, #e0607e, #f0a35e); }
+
+    /* timeline lists */
+    .item { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+    .item .what { font-weight: 600; color: #313639; }
+    .item .where { color: var(--muted); font-size: .92rem; }
+    .item .when { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    @media (max-width: 560px) { .item { flex-direction: column; gap: 0; } }
+
+    /* footer */
+    footer {
+      max-width: 1180px; margin: 3rem auto 0; padding: 1.4rem 1.5rem 2rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--muted); margin-right: 1rem; }
+
+    .interest { margin: 0 0 .7rem; }
+    .interest b { color:#313639; }
+    .bul { margin:.3rem 0 0; padding-left:1.1rem; font-size:.93rem; }
+    .bul li { margin:.15rem 0; }
+    .item { flex-wrap: nowrap; }
+    .sub { font-size:1.05rem; color:#313639; margin:1.6rem 0 .7rem; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; color:#fff; background:#7a8288; border-radius:3px; padding:0 .35rem; margin-right:.4rem; vertical-align:1px; }
+    .skills { display:grid; grid-template-columns: 200px 1fr; gap:.4rem 1rem; font-size:1rem; }
+    .skills dt { font-weight:600; color:#313639; }
+    .skills dd { margin:0; }
+    @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
+    .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
+    .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+
+    .thumb { display:flex; align-items:center; justify-content:center; height:120px; border:1px solid #e5e7e8; border-radius:6px; background:#fff; overflow:hidden; padding:4px; }
+    .thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+    .thumb:hover { border-color:#52adc8; }
+    .pub { grid-template-columns: 190px 1fr !important; }
+    @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
+
+    /* ---- publication cards v2 ---- */
+    .pub { grid-template-columns: 230px 1fr !important; gap: 1.4rem !important; align-items: center;
+           padding: 1.1rem 0; margin: 0 !important; border-bottom: 1px solid #eef0f1; }
+    .pub:last-of-type { border-bottom: none; }
+    .thumb { height: 150px !important; background: #fafbfb !important; border: 1px solid #e5e7e8; border-radius: 8px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .15s, transform .15s; padding: 6px !important; }
+    .thumb:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .pub .title { font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+    .pub .authors { color: #5b6268; margin-bottom: .15rem; }
+    .pub .venue { font-style: normal !important; font-weight: 700 !important; color: #2f7f93 !important; }
+    .pub .venue .note { font-weight: 400; color: var(--muted); }
+    .pub .links { margin-top: .5rem !important; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pub .links a + a::before { content: none !important; }
+    .pub .links a { font-size: .82rem; padding: .12rem .7rem; border: 1px solid #c9dfe5; border-radius: 4px;
+                    color: #2f7f93; background: #fff; text-decoration: none; }
+    .pub .links a:hover { background: #2f7f93; color: #fff; border-color: #2f7f93; }
+    .sub { font-weight: 700; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em;
+           font-size: .85rem !important; margin: 2rem 0 .2rem !important; }
+    @media (max-width:640px){ .pub{grid-template-columns:1fr !important;} .thumb{height:190px !important;} }
+    .pub .title a { color: #313639; } .pub .title a:hover { color: #2f7f93; text-decoration: none; }
+
+    /* sidebar icon brand colors + hanging indent */
+    .sidebar li { display: flex; align-items: flex-start; }
+    .sidebar li a { display: flex; align-items: flex-start; }
+    .sidebar li i { flex: 0 0 1.3rem; margin-top: .25rem; }
+    .sidebar .fa-location-dot { color: var(--muted) !important; }
+    .sidebar .fa-building-columns { color: var(--muted) !important; }
+    .sidebar .fa-envelope { color: var(--muted) !important; }
+    .sidebar .fa-google-scholar { color: #4285F4 !important; }
+    .sidebar .fa-orcid { color: #A6CE39 !important; }
+    .sidebar .fa-github { color: #181717 !important; }
+    .sidebar .fa-linkedin { color: #0A66C2 !important; }
+    .sidebar .fa-file-lines { color: #E5252A !important; }
+
+    /* ---------- theme toggle + dark mode ---------- */
+    .theme-btn { background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--text);
+                 padding: .2rem .45rem; border-radius: 6px; line-height: 1; }
+    .theme-btn:hover { background: rgba(127,127,127,.15); }
+    html[data-theme="dark"] body { background: #1b1f23; color: #c9ced3; }
+    html[data-theme="dark"] .masthead { background: rgba(27,31,35,.96); border-color: #2c3238; }
+    html[data-theme="dark"] .masthead a, html[data-theme="dark"] .theme-btn,
+    html[data-theme="dark"] .sidebar li a { color: #d4d8dc; }
+    html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] .sidebar h3,
+    html[data-theme="dark"] .pub .title, html[data-theme="dark"] .pub .title a,
+    html[data-theme="dark"] .pubpage .auth b, html[data-theme="dark"] .pub .authors b, html[data-theme="dark"] main b { color: #eef0f2; }
+    html[data-theme="dark"] main h2 { border-color: #2c3238; }
+    html[data-theme="dark"] a { color: #6cc4dc; }
+    html[data-theme="dark"] .pub { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .authors, html[data-theme="dark"] .pubpage .auth { color: #aab1b7; }
+    html[data-theme="dark"] .pub .venue { color: #6cc4dc !important; }
+    html[data-theme="dark"] .thumb, html[data-theme="dark"] .pubpage .figbox { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .links a, html[data-theme="dark"] .pubpage .btns a, html[data-theme="dark"] .pubpage summary {
+      background: transparent; border-color: #3a5560; color: #6cc4dc; }
+    html[data-theme="dark"] .pub .links a:hover, html[data-theme="dark"] .pubpage .btns a:hover, html[data-theme="dark"] .pubpage summary:hover {
+      background: #2f7f93; color: #fff; }
+    html[data-theme="dark"] .pubpage pre { background: #22272c; border-color: #2c3238; color: #c9ced3; }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager > *:first-child { border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar img.avatar { background: #1b1f23; border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar .fa-github { color: #e6e6e6 !important; }
+    html[data-theme="dark"] footer { border-color: #2c3238; }
+  </style>
+
+  <style>
+    .masthead a.here { color: var(--accent) }
+    main h1.blogtitle { margin-bottom:.15rem }
+    .blog-intro { color:var(--muted); margin:0 0 1.6rem; font-size:.94rem; max-width:46rem }
+    .filters { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 1.6rem; padding-bottom:1.1rem;
+      border-bottom:1px solid var(--border) }
+    .filters button { font:inherit; font-size:.8rem; cursor:pointer; padding:.2rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .filters button:hover { border-color:var(--accent); color:var(--accent) }
+    .filters button[aria-pressed="true"] { background:var(--link); border-color:var(--link); color:#fff }
+    .post { display:flex; gap:1rem; padding:1.05rem 0; border-bottom:1px solid var(--border) }
+    .post .num { color:var(--muted); font-size:.82rem; min-width:1.7rem; padding-top:.15rem;
+      font-variant-numeric:tabular-nums }
+    .post .ptitle { font-weight:600; line-height:1.35 }
+    .post .ptitle a { text-decoration:none }
+    .post .ptitle a:hover { text-decoration:underline }
+    .post .meta, .postmeta { color:var(--muted); font-size:.82rem; margin-top:.2rem }
+    .post .dek { font-size:.9rem; margin-top:.35rem }
+    .post .ptags { margin-top:.45rem; display:flex; gap:.35rem; flex-wrap:wrap }
+    .post .ptags span { font-size:.72rem; padding:.1rem .45rem; border-radius:2px;
+      background:var(--border); color:var(--muted) }
+
+    .article { max-width:46rem }
+    .article h1 { margin-bottom:.2rem; line-height:1.25 }
+    .article .postmeta { margin:0 0 1.5rem }
+    .article .lede { font-size:1.02rem; color:var(--text); margin:0 0 1.5rem }
+    .article h2 { margin:2.1rem 0 .7rem; padding-bottom:.3rem; border-bottom:1px solid var(--border);
+      font-size:1.12rem }
+    .article h3 { margin:1.5rem 0 .5rem; font-size:1rem }
+    .article p { margin:0 0 1rem }
+    .article ul, .article ol { margin:0 0 1rem; padding-left:1.3rem }
+    .article li { margin:.3rem 0 }
+    .article figure { margin:1.6rem 0; text-align:center }
+    .article figure figcaption { color:var(--muted); font-size:.82rem; margin-top:.55rem;
+      text-align:left; line-height:1.55 }
+    .article .callout { border-left:3px solid var(--accent); background:rgba(82,173,200,.07);
+      padding:.75rem .95rem; margin:1.5rem 0; font-size:.93rem; border-radius:0 3px 3px 0 }
+    .article .callout p:last-child { margin-bottom:0 }
+    .article code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em;
+      background:var(--border); padding:.1rem .3rem; border-radius:2px }
+    .article pre { background:var(--border); padding:.8rem .95rem; border-radius:3px; overflow-x:auto;
+      font-size:.84rem; line-height:1.5; margin:1.2rem 0 }
+    .article pre code { background:none; padding:0 }
+    .refs { margin-top:2.4rem; padding-top:1.1rem; border-top:1px solid var(--border); font-size:.86rem }
+    .refs h2 { border:none; margin:0 0 .6rem; font-size:1rem; padding:0 }
+    .refs ol { padding-left:1.2rem; color:var(--muted) }
+    .refs li { margin:.4rem 0 }
+    .katex { font-size:1.02em }
+    .katex-display { margin:1.3rem 0; overflow-x:auto; overflow-y:hidden; padding:.2rem 0 }
+    html[data-theme="dark"] .filters, html[data-theme="dark"] .post,
+    html[data-theme="dark"] .article h2, html[data-theme="dark"] .refs { border-color:#2c3238 }
+    html[data-theme="dark"] .filters button { border-color:#2c3238; color:#aab1b7 }
+    html[data-theme="dark"] .post .ptags span, html[data-theme="dark"] .article code,
+    html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
+    html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
+    @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
+  </style>
+
+</head>
+<body>
+
+<header class="masthead">
+    <nav>
+      <a class="site-title" href="../index.html">Pham Nguyen My Diem</a>
+      <a href="../index.html#publications">Publications</a>
+      <a href="../cv.pdf">CV</a>
+      <a href="index.html">Blog</a>
+      <button class="theme-btn" id="theme-toggle" title="toggle theme" aria-label="toggle theme"><i class="fa-solid fa-sun"></i></button>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="sidebar">
+      <img class="avatar" src="https://github.com/ddiem-ri-4D.png" alt="My-Diem Nguyen Pham" />
+      <h3>Pham Nguyen My Diem</h3>
+      <p class="bio">Senior Machine Learning Engineer<br/>AI for Bioinformatics</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>Ho Chi Minh City, Vietnam</li>
+        <li><i class="fa-solid fa-building-columns"></i>Gene Solutions – Medical Genetics Institute</li>
+        <li><a href="mailto:mydiem1802@gmail.com"><i class="fa-solid fa-envelope"></i>Email</a></li>
+        <li><a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i>Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+        <li><a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i>LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <main class="article">
+      <h1>Your 1.6 Million Rows Are Sixty Epitopes</h1>
+      <div class="postmeta">December 2026 &middot; 4 min read &middot; effective sample size &middot; Hill numbers &middot; benchmarks</div>
+<p class="lede">The training set published with epiTCR-KDA has 1,632,614 rows and 2,000 distinct epitopes. Both numbers are true and both are misleading. The quantity that governs what a model can learn is neither of them, and when you compute it you get <b>60.3</b>.</p>
+
+<p>This is not a criticism of that dataset in particular — it is assembled from the same public sources everyone uses, and it is larger and better curated than most. That is rather the point.</p>
+
+<h2>Effective counts</h2>
+
+<p>Ecology solved this problem decades ago, because "how many species are in this forest" has the same defect as "how many epitopes are in this dataset": a species represented by one individual should not count the same as one represented by ten thousand. The standard answer is the family of Hill numbers. For relative frequencies \(p_i\),</p>
+
+$$^{q}D = \left(\sum_{i=1}^{S} p_i^{\,q}\right)^{\frac{1}{1-q}},$$
+
+<p>with the \(q\to1\) limit given by the exponential of Shannon entropy,</p>
+
+$$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
+
+<p>The parameter \(q\) sets how much weight rare types get. At \(q=0\) they count fully and you recover raw richness. At \(q=1\) each type is weighted by its own frequency. At \(q=2\) you get the inverse Simpson index, dominated by the common ones.</p>
+
+<p>The interpretation is the useful part: \(^{q}D\) is the number of <em>equally abundant</em> types that would give the same diversity. It converts a skewed distribution into an equivalent balanced one.</p>
+
+<p>Running it over the epitope frequencies of that training set:</p>
+
+<table class="num">
+<tr><th>q</th><th>effective number of epitopes</th><th>what it is</th></tr>
+<tr><td class="mono">0</td><td class="mono">2,000.0</td><td>raw richness</td></tr>
+<tr><td class="mono">0.5</td><td class="mono">348.2</td><td>—</td></tr>
+<tr><td class="mono">1</td><td class="mono">60.3</td><td>Shannon</td></tr>
+<tr><td class="mono">1.5</td><td class="mono">39.5</td><td>—</td></tr>
+<tr><td class="mono">2</td><td class="mono">35.9</td><td>inverse Simpson</td></tr>
+<tr><td class="mono">4</td><td class="mono">33.3</td><td>—</td></tr>
+</table>
+
+<p>Drag \(q\) and watch where the cut lands on the rank–abundance curve.</p>
+
+
+<div class="widget" id="w-hill">
+  <div class="wrow">
+    <label for="qSlider">Hill order q = <span class="mono" id="qVal">1.0</span></label>
+    <input type="range" id="qSlider" min="0" max="40" value="10" step="1">
+  </div>
+  <svg id="hillPlot" viewBox="0 0 660 330" role="img"
+       aria-label="Rank abundance curve of epitopes in the training set on log axes, with the effective number of epitopes marked for the chosen Hill order.">
+    <g id="hl-ax"></g><g id="hl-c"></g><g id="hl-m"></g>
+  </svg>
+  <div class="wnote">
+    <span>effective epitopes <b class="mono" id="hillVal">—</b></span>
+    <span>of <b class="mono" id="richVal">—</b> present</span>
+    <span id="hillNote">&nbsp;</span>
+  </div>
+</div>
+
+
+<p>The curve has two regimes, and the shoulder between them is severe: a few dozen epitopes with tens of thousands of rows each, then a cliff. Seventeen epitopes account for half the dataset. Twenty-six account for 80%.</p>
+
+<h2>Now restrict to the rows that carry signal</h2>
+
+<p>Negatives teach a binding model comparatively little; the positives are where the information is. There are 34,380 of them, spread over <b>155 epitopes</b>, with \(^{1}D = 48.0\).</p>
+
+<p>And the complement of that number is the one I did not expect:</p>
+
+<div class="callout">
+<p><b>1,845 of the 2,000 training epitopes — 92.2% — contain not a single positive example.</b> They account for 331,244 rows, 20.3% of the training set. For every one of those epitopes, the only thing a model can possibly learn is that the correct answer is always no.</p>
+</div>
+
+<p>A fifth of the training data consists of epitopes for which "never binds" is a perfect rule.</p>
+
+<h2>Where the shape comes from</h2>
+
+<p>The rank–abundance curve is not the shape you would get from any natural process, and the top of the table says why. Here are the largest epitopes with their positive and negative counts:</p>
+
+<table class="num">
+<tr><th>epitope</th><th>rows</th><th>positives</th><th>negatives</th></tr>
+<tr><td class="mono">KVAELVHFL</td><td class="mono">62,630</td><td class="mono">1</td><td class="mono">62,629</td></tr>
+<tr><td class="mono">RPPIFIRRL</td><td class="mono">50,312</td><td class="mono">66</td><td class="mono">50,246</td></tr>
+<tr><td class="mono">RMFPNAPYL</td><td class="mono">50,307</td><td class="mono">13</td><td class="mono">50,294</td></tr>
+<tr><td class="mono">VTEHDTLLY</td><td class="mono">50,255</td><td class="mono">172</td><td class="mono">50,083</td></tr>
+<tr><td class="mono">GPAESAAGL</td><td class="mono">50,203</td><td class="mono">0</td><td class="mono">50,203</td></tr>
+<tr><td class="mono">SLEGGGLGY</td><td class="mono">50,175</td><td class="mono">0</td><td class="mono">50,175</td></tr>
+</table>
+
+<p>Look at the negative column. Across the 29 epitopes with more than 40,000 rows, the negative counts have mean 50,482 and standard deviation 2,341 — a coefficient of variation of <b>4.6%</b>. Meanwhile the positives for those same epitopes range from 0 to 172.</p>
+
+<p>Negatives were generated to a fixed quota of roughly fifty thousand per epitope. That is a reasonable engineering decision and it is stated plainly in the papers. But it means the abundance structure of the dataset is an artefact of the generation script, not a property of immunology, and that an epitope's prominence in the training set carries no information about its prominence anywhere else.</p>
+
+<h2>What this costs</h2>
+
+<p>Three things follow, and the third is the one I keep thinking about.</p>
+
+<p><b>Confidence intervals should be computed over epitopes, not rows.</b> A standard error of \(1/\sqrt{1.6\times10^6}\) is not the uncertainty on anything. The unit of independent information is closer to the epitope, and there are about sixty of those. That changes error bars by two orders of magnitude.</p>
+
+<p><b>Cross-validation must be grouped by epitope.</b> A random row split puts the same epitope on both sides more than 99% of the time, which is interpolation dressed as validation. This is now standard in the benchmarks
+<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>,
+and it is why reported numbers dropped when they adopted it.</p>
+
+<p><b>A model comparison on this data has roughly the power of an experiment with sixty samples.</b> Two methods differing by 0.01 AUC are not distinguishable, and most published comparisons differ by less than that. The gap between reported performance and real-world performance in this field is, I suspect, mostly this.</p>
+
+<p>None of this is fixed by collecting more rows for the epitopes already present. \(^{1}D\) barely moves when you deepen an existing type; it moves when you add new ones. The field needs more epitopes, not more pairs — and that is an experimental problem, not a computational one.</p>
+
+<div class="refs">
+<h2>Notes and references</h2>
+<p>All counts were computed from the training set published with epiTCR-KDA: 1,632,614 rows, 2,000 unique epitopes, 34,380 positives. Hill numbers were computed directly from the epitope frequency table; the interactive figure recomputes them in the browser from the same counts.</p>
+<ol>
+<li>IMMREP25: Unseen Peptides. <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">link</a></li>
+<li>Hill M.O. Diversity and evenness: a unifying notation and its consequences. <i>Ecology</i>, 1973. <a href="https://doi.org/10.2307/1934352" target="_blank" rel="noopener">doi:10.2307/1934352</a></li>
+<li>Pham M-D N. et al. epiTCR-KDA. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
+</ol>
+</div>
+      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>The Generalisation Gap Is Not Where I Thought It Was</small></a><a href="specialists-still-win.html">Next<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
+    </main>
+  </div>
+
+  <footer>
+    <div>
+      <a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i> Scholar</a>
+      <a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i> ORCID</a>
+      <a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+    <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+
+
+  <script>
+    (function(){
+      var b=document.getElementById('theme-toggle'); if(!b) return;
+      function icon(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+        b.innerHTML=d?'<i class="fa-solid fa-moon"></i>':'<i class="fa-solid fa-sun"></i>';}
+      icon();
+      b.addEventListener('click',function(){
+        var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',d);
+        try{localStorage.setItem('theme',d);}catch(e){}
+        icon();
+      });
+    })();
+  </script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+<script>var BLOGDATA = {"nnHist":{"cdr3b_seen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00071,0.00071,0.00107,0.00214,0.00322,0.00715,0.00643,0.01286,0.02144,0.03073,0.0443,0.05716,0.07967,0.08682,0.10897,0.10146,0.12897,0.09753,0.07074,0.03358,0.10432],"cdr3b_unseen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00109,0.00109,0.00291,0.00473,0.00509,0.01018,0.01745,0.01745,0.02691,0.04218,0.04909,0.06582,0.1,0.09527,0.10509,0.11491,0.09382,0.07309,0.04,0.13382],"epitope_seen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0],"epitope_unseen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00183,0.00244,0.00488,0.01158,0.02377,0.02377,0.06094,0.08105,0.08227,0.08714,0.09445,0.07861,0.09567,0.06642,0.0652,0.05484,0.03291,0.0262,0.02072,0.01645,0.01158,0.01767,0.01767,0.01584,0.00609]},"nnEdges":[0.0,0.02,0.04,0.06,0.08,0.1,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.5,0.52,0.54,0.56,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.74,0.76,0.78,0.8,0.82,0.84,0.86,0.88,0.9,0.92,0.94,0.96,0.98,1.0],"nnMedian":{"cdr3b_seen":0.894,"cdr3b_unseen":0.9,"epitope_seen":1.0,"epitope_unseen":0.727},"epCounts":[62630,50312,50307,50255,50209,50203,50200,50175,50163,50139,50130,50130,50124,50116,50092,50087,50086,50068,50060,50045,50042,50036,50025,50024,50012,50007,49956,49904,49867,3893,3425,1624,1557,1500,1390,1043,1006,975,786,719,594,584,564,545,542,540,500,485,482,442,417,367,346,340,337,322,307,304,278,266,254,242,230,219,210,203,200,200,191,188,177,171,171,167,141,135,133,132,128,121,119,116,115,115,112,110,108,102,99,99,98,97,96,96,94,93,89,88,86,85,85,82,82,79,79,79,78,78,78,78,77,77,77,77,76,75,75,75,75,75,75,75,74,74,74,74,74,73,73,73,73,73,73,73,73,73,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],"epTop":[["KVAELVHFL",62630],["RPPIFIRRL",50312],["RMFPNAPYL",50307],["VTEHDTLLY",50255],["KLQCVDLHV",50209],["GPAESAAGL",50203],["SLLMWITQV",50200],["SLEGGGLGY",50175],["CYTWNQMNL",50163],["CLGGLLTMV",50139],["CLLWSFQTSA",50130],["AYSSAGASI",50130]],"epCountsPos":[3893,3425,1624,1557,1500,1390,1043,1006,975,786,719,594,584,564,545,542,540,500,485,482,442,417,417,367,346,344,340,337,322,307,304,278,266,254,242,230,219,210,203,200,200,191,188,177,172,171,171,167,141,135,133,132,128,121,119,116,115,112,110,108,99,99,98,96,96,94,94,93,89,88,85,85,82,82,79,78,78,77,75,75,74,73,73,71,66,59,48,44,42,31,30,29,26,23,23,15,13,13,13,10,9,8,8,8,7,7,6,6,6,5,5,5,4,4,4,4,4,4,3,3,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"hill":{"0":2000.0,"0.5":348.23,"1":60.26,"1.5":39.51,"2":35.9,"3":33.99,"4":33.34},"hillPos1":48.0,"nTrain":1632614,"nEp":2000,"nEpPos":155,"zeroPosFrac":0.9225};</script>
+
+<script>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+  var D = window.BLOGDATA;
+
+  var counts = D.epCounts.slice().sort(function (a,b) { return b-a; });
+  var tot = counts.reduce(function (a,b) { return a+b; }, 0);
+  var p = counts.map(function (c) { return c/tot; });
+  function hill(q) {
+    var i, s = 0;
+    if (Math.abs(q-1) < 1e-9) {
+      for (i = 0; i < p.length; i++) s -= p[i]*Math.log(p[i]);
+      return Math.exp(s);
+    }
+    for (i = 0; i < p.length; i++) s += Math.pow(p[i], q);
+    return Math.pow(s, 1/(1-q));
+  }
+  var P = {l:62, r:632, t:24, b:252};
+  var maxC = counts[0], minC = Math.max(1, counts[counts.length-1]);
+  function X(r) { return P.l + Math.log(r)/Math.log(counts.length) * (P.r-P.l); }
+  function Y(c) { return P.b - (Math.log(c)-Math.log(minC))/(Math.log(maxC)-Math.log(minC))*(P.b-P.t); }
+  function render() {
+    var q = +el("qSlider").value/10;
+    el("qVal").textContent = q.toFixed(1);
+    var h = hill(q);
+    var path = "";
+    for (var r = 1; r <= counts.length; r++) {
+      if (r > 1 && r < counts.length && r % 2) continue;
+      path += (path ? " L " : "M ") + X(r).toFixed(1) + " " + Y(Math.max(1,counts[r-1])).toFixed(1);
+    }
+    el("hl-c").innerHTML = '<path d="'+path+'" fill="none" stroke="#52adc8" stroke-width="2.2"/>';
+
+    var ax = '<line x1="'+P.l+'" y1="'+P.b+'" x2="'+P.r+'" y2="'+P.b+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
+    ax += '<line x1="'+P.l+'" y1="'+P.b+'" x2="'+P.l+'" y2="'+P.t+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
+    [1,10,100,1000,2000].forEach(function (r) {
+      if (r > counts.length) return;
+      ax += '<line x1="'+X(r)+'" y1="'+P.b+'" x2="'+X(r)+'" y2="'+(P.b+5)+'" stroke="currentColor" stroke-opacity=".35"/>';
+      ax += '<text x="'+X(r)+'" y="'+(P.b+20)+'" font-size="12" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+fmt(r)+'</text>';
+    });
+    [1,10,100,1000,10000,50000].forEach(function (c) {
+      if (c > maxC || c < minC) return;
+      ax += '<text x="'+(P.l-8)+'" y="'+(Y(c)+4)+'" font-size="11.5" fill="currentColor" fill-opacity=".6" text-anchor="end">'+fmt(c)+'</text>';
+      ax += '<line x1="'+P.l+'" y1="'+Y(c)+'" x2="'+P.r+'" y2="'+Y(c)+'" stroke="currentColor" stroke-opacity=".09"/>';
+    });
+    ax += '<text x="'+((P.l+P.r)/2)+'" y="'+(P.b+42)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">epitope rank</text>';
+    ax += '<text x="18" y="'+((P.t+P.b)/2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 18 '+((P.t+P.b)/2)+')">rows in the training set</text>';
+    el("hl-ax").innerHTML = ax;
+
+    var m = '<line x1="'+X(h)+'" y1="'+P.t+'" x2="'+X(h)+'" y2="'+P.b+'" stroke="#c0714f" stroke-width="2" stroke-dasharray="5 4"/>';
+    m += '<rect x="'+P.l+'" y="'+P.t+'" width="'+(X(h)-P.l)+'" height="'+(P.b-P.t)+'" fill="#c0714f" fill-opacity=".07"/>';
+    m += '<text x="'+(X(h)+7)+'" y="'+(P.t+14)+'" font-size="12.5" fill="#c0714f" font-weight="600">'+h.toFixed(1)+'</text>';
+    el("hl-m").innerHTML = m;
+
+    el("hillVal").textContent = h.toFixed(1);
+    el("richVal").textContent = fmt(counts.length);
+    el("hillNote").textContent = q < 0.2 ? "q = 0 just counts them, however rare"
+      : (Math.abs(q-1) < 0.15 ? "q = 1 is Shannon: the honest headline number"
+         : (Math.abs(q-2) < 0.15 ? "q = 2 is Simpson: weighted toward the common ones"
+            : "higher q discounts the tail further"));
+  }
+  if (el("hillPlot")) {
+    var pend = false;
+    el("qSlider").addEventListener("input", function () {
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () { pend = false; render(); });
+    });
+    render();
+  }
+})();
+</script>
+</body>
+</html>
