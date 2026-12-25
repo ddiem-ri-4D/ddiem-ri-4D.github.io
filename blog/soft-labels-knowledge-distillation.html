@@ -423,7 +423,7 @@ $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 
 <p>Training on hard labels is classification. Training on high-temperature soft targets is <em>regression onto a teacher's real-valued confidence</em>. A regression target carries more information per example than a binary one, and it carries the teacher's uncertainty, which is precisely what you want when a training label was derived from an assay that disagrees with other assays.</p>
 
-<p>Moderate temperatures sit between the two: enough softening to reveal class structure, not so much that you have thrown away the decision boundary. That is why \(T\) in the range 3–6 tends to work in practice, and now you can see why there is a trade-off at all rather than a monotone "softer is better".</p>
+<p>Moderate temperatures sit between the two: enough softening to reveal class structure, not so much that the decision boundary has been averaged away. The derivation does not tell you where the optimum is — that depends on how many classes you have and how confident the teacher is — but it does tell you that a trade-off exists at all, which is why "softer is always better" is wrong and why \(T\) is worth sweeping rather than guessing.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
@@ -433,7 +433,7 @@ $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 <li>Pham M-D N. et al. epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="what-broken-dna-remembers.html">Previous<small>There Is a Fourier Transform Hiding in Your Fragment Lengths</small></a><a href="specialists-still-win.html">Next<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
+      <div class="pager"><a href="specialists-still-win.html">Previous<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
     </main>
   </div>
 

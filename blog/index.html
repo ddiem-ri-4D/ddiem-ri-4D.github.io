@@ -312,37 +312,37 @@
       <div class="post" data-cat="math">
         <div class="num">4.</div>
         <div>
-          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">Nothing Is Near Anything: The Geometry Behind Your Unseen-Data Collapse</a></div>
-          <div class="meta">December 2026 &middot; 7 min read</div>
-          <div class="dek">Why does cosine similarity to the training set predict whether a model will fail? Because in 380 dimensions almost every pair of vectors is almost orthogonal, and a training set of ten million barely dents that. Here is the exact density, the tail probabilities, and two figures you can drag.</div>
-          <div class="ptags"><span>concentration of measure</span><span>generalisation</span><span>TCR–peptide</span></div>
+          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">The Generalisation Gap Is Not Where I Thought It Was</a></div>
+          <div class="meta">December 2026 &middot; 5 min read</div>
+          <div class="dek">I expected unseen-peptide test data to sit further from the training set in feature space. I measured it on epiTCR's own 1.6 million rows. On the receptor axis the two are identical to three decimal places. The entire gap is on the other axis — and the geometry says why.</div>
+          <div class="ptags"><span>concentration of measure</span><span>intrinsic dimension</span><span>generalisation</span></div>
         </div>
       </div>
       <div class="post" data-cat="bio">
         <div class="num">3.</div>
         <div>
-          <div class="ptitle"><a href="what-broken-dna-remembers.html">There Is a Fourier Transform Hiding in Your Fragment Lengths</a></div>
-          <div class="meta">December 2026 &middot; 5 min read</div>
-          <div class="dek">The 10 bp ripple on a cell-free DNA length histogram is not an artefact — it is the pitch of the double helix, leaking into a size distribution. Here is how to pull it out, what the frequency resolution costs you, and how many fragments you need before it rises above counting noise.</div>
-          <div class="ptags"><span>cfDNA</span><span>spectral analysis</span><span>signal-to-noise</span></div>
+          <div class="ptitle"><a href="your-dataset-is-sixty-epitopes.html">Your 1.6 Million Rows Are Sixty Epitopes</a></div>
+          <div class="meta">December 2026 &middot; 4 min read</div>
+          <div class="dek">A dataset's size is not its sample size. Measured by Shannon diversity, the 1,632,614 rows of a standard TCR–peptide training set carry the epitope variety of about sixty — and 92% of the epitopes in it contain no binders at all.</div>
+          <div class="ptags"><span>effective sample size</span><span>Hill numbers</span><span>benchmarks</span></div>
+        </div>
+      </div>
+      <div class="post" data-cat="cs">
+        <div class="num">2.</div>
+        <div>
+          <div class="ptitle"><a href="specialists-still-win.html">AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</a></div>
+          <div class="meta">December 2026 &middot; 4 min read</div>
+          <div class="dek">ROC-AUC is exactly the Mann–Whitney U statistic. That identity explains two failures: it does not move when classes are imbalanced, and it rewards you for easy negatives. On a standard TCR–peptide set, a model scores 0.991 against the shipped negatives and 0.638 against properly shuffled ones.</div>
+          <div class="ptags"><span>AUC</span><span>Mann–Whitney</span><span>label leakage</span></div>
         </div>
       </div>
       <div class="post" data-cat="math">
-        <div class="num">2.</div>
+        <div class="num">1.</div>
         <div>
           <div class="ptitle"><a href="soft-labels-knowledge-distillation.html">The Distillation Gradient, and Why T² Is Not a Detail</a></div>
           <div class="meta">December 2026 &middot; 4 min read</div>
           <div class="dek">Differentiate the distillation loss and two things fall out: the gradient is a plain difference of softened probabilities, and as the temperature rises it converges on matching logits directly. Both are worth seeing, and the second explains the factor everyone copies without knowing why.</div>
           <div class="ptags"><span>knowledge distillation</span><span>KL divergence</span><span>gradients</span></div>
-        </div>
-      </div>
-      <div class="post" data-cat="cs">
-        <div class="num">1.</div>
-        <div>
-          <div class="ptitle"><a href="specialists-still-win.html">AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</a></div>
-          <div class="meta">November 2026 &middot; 5 min read</div>
-          <div class="dek">ROC-AUC is exactly the Mann–Whitney U statistic, and that single identity explains both of its famous failures: it does not move when your classes are imbalanced, and it goes up when you make the negatives easier. If your non-binders come from random pairing, both apply.</div>
-          <div class="ptags"><span>AUC</span><span>Mann–Whitney</span><span>negative sampling</span></div>
         </div>
       </div>
     </main>
