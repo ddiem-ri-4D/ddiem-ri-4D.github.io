@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Specialist Still Wins (For Now) &amp;middot; Pham Nguyen My Diem</title>
-  <meta name="claude:search" content="A blog post weighing biological foundation models such as ESM and AlphaFold against purpose-built specialist tools, arguing from 2026 evaluations that specialists still win on narrow tasks because foundation models struggle to generalise beyond their training distribution.">
+  <title>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A blog post showing that ROC-AUC equals the Mann-Whitney U statistic divided by the product of class sizes, and using that to explain why AUC is invariant to class imbalance while average precision is not, and why generating negatives by random pairing inflates reported AUC. Includes an interactive ROC and precision-recall figure.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -257,6 +257,26 @@
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
   </style>
 
 </head>
@@ -289,84 +309,124 @@
     </aside>
 
     <main class="article">
-      <h1>The Specialist Still Wins (For Now)</h1>
-      <div class="postmeta">November 2026 &middot; 5 min read &middot; foundation models &middot; ESM &middot; evaluation</div>
-<p class="lede">If you only read the headlines, biology in 2026 looks settled: foundation models have arrived, specialist tools are legacy code, and the remaining work is plumbing. The actual evaluations are more interesting than that, and more encouraging if you happen to maintain a small specialist model.</p>
+      <h1>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</h1>
+      <div class="postmeta">November 2026 &middot; 5 min read &middot; AUC &middot; Mann–Whitney &middot; negative sampling</div>
+<p class="lede">Here is an identity that should be taught in the first hour and usually is not: the area under the ROC curve is exactly the probability that a randomly chosen positive outscores a randomly chosen negative. Not approximately. Exactly. Once you hold that, both of AUC's notorious failure modes stop being surprises and become arithmetic.</p>
 
-<h2>The case for the generalists is real</h2>
+<h2>The identity</h2>
 
-<p>Let me not be unfair to the other side, because the progress is genuine.</p>
+<p>Let \(S^+\) be the score of a random positive and \(S^-\) that of a random negative. Then</p>
 
-<p>Some of the most important foundation models in 2026 are not language models at all — AlphaFold and ESM are reshaping biology, and ESM-2 and ESM-3 fit the foundation-model template cleanly
-<a href="https://medium.com/@mjgmario/what-are-foundation-models-beyond-llms-across-vision-biology-weather-and-robotics-81295fe67423" target="_blank" rel="noopener">[1]</a>.
-These are not demos. ESM embeddings are a default first move for protein tasks now, in the way that BLAST used to be.</p>
+$$\mathrm{AUC} \;=\; \mathbb{P}\!\left(S^+ > S^-\right) + \tfrac12\,\mathbb{P}\!\left(S^+ = S^-\right).$$
 
-<p>And the ambition keeps widening. There is a growing body of work putting biological entities under a shared language interface so that one model can read and generate across molecules, proteins and nucleic acids
-<a href="https://arxiv.org/pdf/2607.08803" target="_blank" rel="noopener">[2]</a>.
-One model, every modality. It is a genuinely appealing idea.</p>
+<p>The empirical version is the Mann–Whitney U statistic over the product of class sizes:</p>
 
-<h2>And then the evaluations</h2>
+$$\widehat{\mathrm{AUC}} \;=\; \frac{U}{n_+ n_-}, \qquad
+U = \sum_{i=1}^{n_+}\sum_{j=1}^{n_-} \left[\mathbb{1}(s_i^+ > s_j^-) + \tfrac12\mathbb{1}(s_i^+ = s_j^-)\right].$$
 
-<p>Here is the sentence that made me sit up. A 2026 horizon scan of AI in biology reports that new evaluations of biological foundation models continue to struggle with generalisation, particularly for predicting viral mutation effects and for cases that differ significantly from the training data — and that purpose-built tools continue to outperform large foundation models on specific tasks. The same report characterises the period as one of continued refinement rather than fundamental shifts
-<a href="https://www.nti.org/analysis/articles/aixbio-horizon-scan-spring-2026/" target="_blank" rel="noopener">[3]</a>.</p>
+<p>These are not two things that agree numerically; they are the same quantity. Computing both on the same data: <code>roc_auc_score</code> gives 0.762533 and \(U/(n_+n_-)\) gives 0.762533.</p>
 
-<p>Read that again with the first post on this blog in mind. The failure mode of foundation models in biology is <em>the same failure mode as everything else here</em>: performance collapses when the test data sits far from the training distribution.</p>
+<p>Two consequences follow immediately, and they are the whole post.</p>
+
+<h2>Consequence 1: imbalance does not move it</h2>
+
+<p>The double sum runs over <em>all pairs</em>, and is divided by their number. Adding more negatives drawn from the same distribution adds more terms whose average is unchanged. So AUC is invariant to the class ratio — a property usually sold as a virtue.</p>
+
+<p>It is a virtue only if you want a ranking quality measure. If you want to know whether the thing is usable, it is a liability, because precision is <em>not</em> invariant. At threshold giving true positive rate \(\mathrm{TPR}\) and false positive rate \(\mathrm{FPR}\), with prevalence \(\pi\):</p>
+
+$$\text{precision} \;=\; \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\mathrm{FPR}}.$$
+
+<p>As \(\pi \to 0\) the second term in the denominator dominates and precision \(\to 0\), however good your ranking is. Same scores, same AUC, unusable classifier.</p>
+
+<p>Holding the score distributions fixed and changing only the ratio:</p>
+
+<table class="num">
+<tr><th>negatives : positives</th><th>ROC-AUC</th><th>average precision</th><th>prevalence</th></tr>
+<tr><td class="mono">1 : 1</td><td class="mono">0.8029</td><td class="mono">0.7831</td><td class="mono">50.00%</td></tr>
+<tr><td class="mono">5 : 1</td><td class="mono">0.8086</td><td class="mono">0.5040</td><td class="mono">16.67%</td></tr>
+<tr><td class="mono">20 : 1</td><td class="mono">0.7882</td><td class="mono">0.2021</td><td class="mono">4.76%</td></tr>
+<tr><td class="mono">100 : 1</td><td class="mono">0.7961</td><td class="mono">0.0760</td><td class="mono">0.99%</td></tr>
+<tr><td class="mono">500 : 1</td><td class="mono">0.8184</td><td class="mono">0.0222</td><td class="mono">0.20%</td></tr>
+</table>
+
+<p>AUC wanders around 0.80 — that is sampling noise, not a trend. Average precision falls by a factor of 35.</p>
+
+<p>Drag the ratio in the figure and watch the two panels disagree. The ROC curve barely moves; the precision–recall curve collapses onto its baseline.</p>
+
+
+<div class="widget" id="w-auc">
+  <div class="wrow">
+    <label for="ratioSlider">negatives per positive <span class="mono" id="ratioVal">1</span></label>
+    <input type="range" id="ratioSlider" min="0" max="28" value="0" step="1">
+  </div>
+  <div class="wrow">
+    <label for="sepSlider">separation <span class="mono" id="sepVal">1.2</span> sd</label>
+    <input type="range" id="sepSlider" min="0" max="30" value="12" step="1">
+  </div>
+  <svg id="aucPlot" viewBox="0 0 660 300" role="img"
+       aria-label="ROC curve and precision-recall curve side by side. As the negative to positive ratio rises the ROC curve is unchanged while the precision-recall curve collapses.">
+    <g id="au-roc"></g><g id="au-pr"></g>
+  </svg>
+  <div class="wnote">
+    <span>ROC-AUC <b class="mono" id="aucVal">—</b></span>
+    <span>average precision <b class="mono" id="apVal">—</b></span>
+    <span>prevalence <b class="mono" id="prevVal">—</b></span>
+  </div>
+</div>
+
+
+<h2>Consequence 2: easier negatives raise it</h2>
+
+<p>This one matters more for binding prediction, and it is less often said out loud.</p>
+
+<p>\(\mathbb{P}(S^+ > S^-)\) depends on the distribution of \(S^-\). Change where your negatives come from and you change the quantity being reported — while the metric's name, range and interpretation all stay the same.</p>
+
+<p>Now consider how negative examples are made in TCR–peptide datasets. Experimentally verified non-binders are scarce, so the standard move is to pair receptors and peptides at random and call the result a negative. It is a reasonable expedient. It is also a change of problem.</p>
+
+<p>A randomly paired example is not a receptor that failed to bind a peptide. It is a receptor and a peptide with no shared provenance at all: different experiments, different HLA contexts, different studies. Any feature that tracks provenance — amino acid composition, length distribution, which assay a sequence came from — separates them. The model can score well without learning anything about binding.</p>
+
+<p>If scores are roughly normal with unit variance and the positives sit \(d\) standard deviations above the negatives, then</p>
+
+$$\mathrm{AUC} = \Phi\!\left(\frac{d}{\sqrt{2}}\right),$$
+
+<p>since \(S^+ - S^-\) is normal with mean \(d\) and variance 2. Putting plausible numbers in:</p>
+
+<table class="num">
+<tr><th>negatives</th><th>separation</th><th>AUC (simulated)</th><th>AUC (theory)</th></tr>
+<tr><td>real non-binders</td><td class="mono">0.6 sd</td><td class="mono">0.6669</td><td class="mono">0.6643</td></tr>
+<tr><td>shuffled pairs</td><td class="mono">1.6 sd</td><td class="mono">0.8713</td><td class="mono">0.8711</td></tr>
+</table>
 
 <div class="callout">
-<p>Scale did not solve generalisation. It moved the boundary of the training distribution outward — which is genuinely valuable — but the cliff at the edge is still a cliff.</p>
+<p>An AUC of 0.87 against shuffled negatives and 0.67 against real non-binders can come from the <em>same model</em>. Neither number is wrong. They answer different questions, and only one of them is the question a clinician is asking.</p>
 </div>
 
-<h2>Why the specialist holds on</h2>
+<h2>What to report instead</h2>
 
-<p>Three reasons, in rough order of how much I believe them.</p>
+<p>Not "stop using AUC" — it is the right statistic for ranking quality, and it is comparable across studies in a way that precision is not. Report it, and report enough beside it that a reader can reconstruct what it means.</p>
 
-<p><b>1. The specialist encodes something the generalist cannot infer.</b> A protein language model learns from sequence. If the thing that actually determines your label is geometric — backbone torsion angles, say, or how a surface presents itself — then you are asking the model to rediscover structure from sequence as a side effect of a task it was never trained on. Sometimes it does. Often, handing it the structure directly works better. This is not a knock on the foundation model; it is a statement about what information was in its training signal.</p>
+<p><b>State how negatives were generated, in the results, not the methods appendix.</b> Random pairing, decoy peptides from the same HLA, experimentally confirmed non-binders — these produce different numbers and the difference is larger than most of the differences between competing methods.</p>
 
-<p><b>2. Narrow data beats broad data when the narrow data is on-target.</b> A model trained on ten thousand carefully curated examples of exactly your task can outperform one trained on a hundred million examples of adjacent tasks. Transfer is real but it is not free, and the gap it has to cross is sometimes wider than it looks.</p>
+<p><b>Give average precision alongside, with the prevalence.</b> Average precision without prevalence is uninterpretable, since its baseline <em>is</em> the prevalence. The pair tells the reader where the classifier sits relative to chance at the operating ratio they care about.</p>
 
-<p><b>3. You can actually inspect a small model.</b> This matters more in a clinical setting than in a benchmark. When a model that informs a diagnostic decision behaves oddly on a sample, somebody has to explain why. "The 650-million-parameter embedding placed it over there" is not an explanation anyone can act on.</p>
+<p><b>If you can, report AUC against two negative sets.</b> The gap between them is a measurement of how much of your performance is provenance and how much is biology. I have not seen a paper do this systematically, and it would be more informative than another point of AUC.</p>
 
-<h2>The interpretability counter-move</h2>
+<p>The benchmarks are drifting this way already: IMMREP's unseen-peptide evaluation exists precisely because random splits were measuring the wrong thing
+<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>,
+and recent work on negative sampling strategy makes the same point from the other direction
+<a href="https://doi.org/10.1093/bioadv/vbag316" target="_blank" rel="noopener">[2]</a>.</p>
 
-<p>To be fair to the generalists again, that third point is under active attack. There is a lot of work on understanding what protein language models have internalised — including sparse autoencoders applied to them, and work on dissecting how different families acquire concepts
-<a href="https://arxiv.org/pdf/2611.02335" target="_blank" rel="noopener">[4]</a>.
-If that line succeeds, the interpretability argument for specialists weakens considerably.</p>
-
-<p>I would not bet against it over a five-year horizon. I would also not deploy on the assumption that it has already happened.</p>
-
-<h2>What I think actually happens</h2>
-
-<p>Not a winner. A division of labour, which is already visible if you look at how people build things:</p>
-
-<ul>
-<li><b>Foundation model as feature extractor.</b> Take ESM embeddings, train a small head for your task. You get representational power without needing to fine-tune anything enormous. This is already the default in a lot of published work — it is exactly what LANTERN does for TCR–peptide prediction.</li>
-<li><b>Foundation model as teacher.</b> Distil the big model into something small and fast enough to run per-sample in a pipeline. <a href="soft-labels-knowledge-distillation.html">The previous post</a> is about why that works better than it sounds.</li>
-<li><b>Foundation model as agent, specialist as tool.</b> The direction several groups are pushing: a general model that plans and orchestrates, calling purpose-built predictors for the parts where they still win. The AIxBio scan flags further integration of AI agents with wet-lab systems as a key expected development
-<a href="https://www.nti.org/analysis/articles/aixbio-horizon-scan-spring-2026/" target="_blank" rel="noopener">[3]</a>.</li>
-</ul>
-
-<p>In all three, the specialist survives — not as the headline model, but as a component. Which, if you maintain one, is a perfectly good outcome. Being the thing that gets called is better than being the thing that gets replaced.</p>
-
-<h2>The practical advice</h2>
-
-<p>If you are deciding what to build next, I would ask two questions before reaching for the biggest available model.</p>
-
-<p>First: <em>is the signal I need actually present in what the foundation model was trained on?</em> If your task depends on geometry and the model saw only sequence, no amount of scale fixes that.</p>
-
-<p>Second: <em>how far will my deployment data sit from anyone's training distribution?</em> If the answer is "quite far" — a new population, a new assay, a new epitope — then the foundation model inherits the same generalisation problem your specialist has, and it will be harder to diagnose when it happens.</p>
-
-<p>Scale is not a substitute for having the right information in the input. It is a very good way to make the most of the information that is there.</p>
+<p>A metric is a question. Know which one you asked.</p>
 
 <div class="refs">
-<h2>References</h2>
+<h2>Notes and references</h2>
+<p>All figures in the tables were computed for this post with <code>sklearn.metrics</code> and <code>scipy.stats.mannwhitneyu</code> on simulated normal scores; the interactive figure evaluates the analytic ROC and precision–recall curves for two normal distributions, so it is smooth where the tables carry sampling noise.</p>
 <ol>
-<li>What are foundation models? Beyond LLMs across vision, biology, weather and robotics, 2026. <a href="https://medium.com/@mjgmario/what-are-foundation-models-beyond-llms-across-vision-biology-weather-and-robotics-81295fe67423" target="_blank" rel="noopener">link</a></li>
-<li>TheBioCollection: unified pre-training scale LLM corpus for biology. <a href="https://arxiv.org/pdf/2607.08803" target="_blank" rel="noopener">arXiv</a></li>
-<li>AIxBio Horizon Scan: Spring 2026. Nuclear Threat Initiative. <a href="https://www.nti.org/analysis/articles/aixbio-horizon-scan-spring-2026/" target="_blank" rel="noopener">link</a></li>
-<li>Attribution-based diagnostics for single-cell foundation models, 2026. <a href="https://arxiv.org/pdf/2611.02335" target="_blank" rel="noopener">arXiv:2611.02335</a></li>
+<li>IMMREP25: Unseen Peptides — benchmark of TCR–pMHC predictors on held-out epitopes. <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">link</a></li>
+<li>TERP: machine learning-based prediction of TCR–peptide binding specificity, reporting results under both naive and cross-combination negative sampling. <i>Bioinformatics Advances</i>, 2026. <a href="https://doi.org/10.1093/bioadv/vbag316" target="_blank" rel="noopener">doi:10.1093/bioadv/vbag316</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="soft-labels-knowledge-distillation.html">Previous<small>Soft Labels, or How a Small Model Learns What a Big One Knows</small></a></div>
+      <div class="pager"><a href="soft-labels-knowledge-distillation.html">Previous<small>The Distillation Gradient, and Why T² Is Not a Detail</small></a></div>
     </main>
   </div>
 
@@ -408,6 +468,97 @@ If that line succeeds, the interpretability argument for specialists weakens con
       });
     }
   });
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var spare = null;
+  function gauss() {
+    if (spare !== null) { var s = spare; spare = null; return s; }
+    var u, v, q;
+    do { u = Math.random()*2-1; v = Math.random()*2-1; q = u*u+v*v; } while (q >= 1 || q === 0);
+    var m = Math.sqrt(-2*Math.log(q)/q); spare = v*m; return u*m;
+  }
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  // normal cdf
+  function Phi(x) {
+    var t = 1/(1+0.2316419*Math.abs(x));
+    var d = 0.3989423*Math.exp(-x*x/2);
+    var p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274))));
+    return x > 0 ? 1-p : p;
+  }
+  var RL = {l:52, r:300, t:24, b:230}, PL = {l:392, r:640, t:24, b:230};
+  function render() {
+    var ri = +el("ratioSlider").value, sep = +el("sepSlider").value / 10;
+    var ratio = Math.round(Math.exp(ri/28 * Math.log(500)));
+    el("ratioVal").textContent = fmt(ratio);
+    el("sepVal").textContent = sep.toFixed(1);
+    var prev = 1/(1+ratio);
+    // positives ~ N(sep,1), negatives ~ N(0,1); sweep the threshold
+    var roc = [], pr = [], auc = 0, ap = 0, prevTpr = 0, prevRec = 0, i;
+    var pts = 400;
+    for (i = pts; i >= 0; i--) {
+      var th = -4 + (i/pts)*(4+sep+4);
+      var tpr = 1 - Phi(th - sep), fpr = 1 - Phi(th);
+      roc.push([fpr, tpr]);
+      var prec = (tpr*prev) / (tpr*prev + fpr*(1-prev) + 1e-12);
+      pr.push([tpr, prec]);
+    }
+    for (i = 1; i < roc.length; i++) auc += (roc[i][0]-roc[i-1][0]) * (roc[i][1]+roc[i-1][1])/2;
+    for (i = 1; i < pr.length; i++) ap += (pr[i][0]-pr[i-1][0]) * pr[i][1];
+
+    function frame(B, xl, yl) {
+      var s = "";
+      s += '<line x1="'+B.l+'" y1="'+B.b+'" x2="'+B.r+'" y2="'+B.b+'" stroke="currentColor" stroke-opacity=".35"/>';
+      s += '<line x1="'+B.l+'" y1="'+B.b+'" x2="'+B.l+'" y2="'+B.t+'" stroke="currentColor" stroke-opacity=".35"/>';
+      [0,0.5,1].forEach(function (t) {
+        var X = B.l + t*(B.r-B.l), Y = B.b - t*(B.b-B.t);
+        s += '<text x="'+X+'" y="'+(B.b+18)+'" font-size="11.5" fill="currentColor" fill-opacity=".55" text-anchor="middle">'+t+'</text>';
+        s += '<text x="'+(B.l-8)+'" y="'+(Y+4)+'" font-size="11.5" fill="currentColor" fill-opacity=".55" text-anchor="end">'+t+'</text>';
+      });
+      s += '<text x="'+((B.l+B.r)/2)+'" y="'+(B.b+40)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+xl+'</text>';
+      s += '<text x="'+(B.l-34)+'" y="'+((B.t+B.b)/2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 '+(B.l-34)+' '+((B.t+B.b)/2)+')">'+yl+'</text>';
+      return s;
+    }
+    function curve(B, pts2, colour, dash) {
+      var p = "";
+      pts2.forEach(function (q, k) {
+        var X = B.l + Math.max(0,Math.min(1,q[0]))*(B.r-B.l);
+        var Y = B.b - Math.max(0,Math.min(1,q[1]))*(B.b-B.t);
+        p += (k ? " L " : "M ") + X.toFixed(1) + " " + Y.toFixed(1);
+      });
+      return '<path d="'+p+'" fill="none" stroke="'+colour+'" stroke-width="2.2"'+(dash?' stroke-dasharray="4 4"':'')+'/>';
+    }
+    var s1 = frame(RL, "false positive rate", "true positive rate");
+    s1 += '<line x1="'+RL.l+'" y1="'+RL.b+'" x2="'+RL.r+'" y2="'+RL.t+'" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="3 3"/>';
+    s1 += curve(RL, roc, "#52adc8");
+    s1 += '<text x="'+(RL.l+8)+'" y="'+(RL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">ROC</text>';
+    el("au-roc").innerHTML = s1;
+
+    var s2 = frame(PL, "recall", "precision");
+    s2 += '<line x1="'+PL.l+'" y1="'+(PL.b-prev*(PL.b-PL.t))+'" x2="'+PL.r+'" y2="'+(PL.b-prev*(PL.b-PL.t))+
+          '" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>';
+    s2 += curve(PL, pr, "#c0714f");
+    s2 += '<text x="'+(PL.l+8)+'" y="'+(PL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">precision–recall</text>';
+    el("au-pr").innerHTML = s2;
+
+    el("aucVal").textContent = auc.toFixed(4);
+    el("apVal").textContent = ap.toFixed(4);
+    el("prevVal").textContent = (prev*100).toFixed(2) + "%";
+  }
+  ["ratioSlider","sepSlider"].forEach(function (id) {
+    var e = el(id); if (!e) return;
+    var pend = false;
+    e.addEventListener("input", function () {
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () { pend = false; render(); });
+    });
+  });
+  if (el("aucPlot")) render();
+})();
 </script>
 </body>
 </html>
