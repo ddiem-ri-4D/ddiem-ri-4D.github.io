@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What a Broken Piece of DNA Remembers &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A blog post explaining cell-free DNA fragmentomics: why fragment lengths cluster near 167 base pairs because of nucleosome protection, what end motifs are, and how fragmentomics is expanding from cancer detection into liver disease and pregnancy conditions.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+    :root {
+      --text: #494e52;
+      --muted: #7a8288;
+      --link: #2f7f93;
+      --border: #f2f3f3;
+      --bg: #fff;
+      --accent: #52adc8;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- top nav ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 10;
+    }
+    .masthead nav {
+      max-width: 1180px; margin: 0 auto; padding: .9rem 1.5rem;
+      display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap;
+    }
+    .masthead .site-title { font-weight: 700; color: var(--text); margin-right: auto; }
+    .masthead a { color: var(--text); font-size: 1rem; }
+    .masthead a:hover { color: var(--link); text-decoration: none; }
+
+    /* ---------- layout ---------- */
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem;
+      display: grid; grid-template-columns: 270px 1fr; gap: 3rem;
+    }
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; gap: 1.5rem; }
+      .sidebar { position: static !important; text-align: center; }
+      .sidebar ul { display: inline-block; text-align: left; }
+    }
+
+    /* ---------- sidebar ---------- */
+    .sidebar { position: sticky; top: 5rem; align-self: start; font-size: 1rem; }
+    .sidebar img.avatar {
+      width: 170px; height: 170px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #e5e7e8; padding: 4px; background: #fff;
+    }
+    .sidebar h3 { margin: .8rem 0 .2rem; font-size: 1.3rem; color: #313639; }
+    .sidebar .bio { color: var(--muted); margin: 0 0 .8rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: .35rem 0; }
+    .sidebar li i { width: 1.3rem; text-align: center; color: var(--muted); margin-right: .35rem; }
+    .sidebar li a { color: var(--text); }
+    .sidebar li a:hover { color: var(--link); }
+
+    /* ---------- main ---------- */
+    main h1 { font-size: 2rem; margin: 0 0 1rem; color: #313639; }
+    main h2 {
+      font-size: 1.35rem; margin: 2.4rem 0 1rem; padding-bottom: .4rem;
+      border-bottom: 1px solid #e5e7e8; color: #313639;
+    }
+    main h3.year { font-size: 1.05rem; color: var(--muted); margin: 1.6rem 0 .6rem; }
+    main p { margin: 0 0 1rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .82rem; padding: .15rem .65rem; border-radius: 999px;
+      background: #eef7fa; color: #2f7f93; border: 1px solid #d6edf3;
+    }
+
+    /* publications */
+    .pub { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; margin: 0 0 1.5rem; }
+    .pub .teaser {
+      height: 96px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .95rem; text-align: center; padding: .5rem; line-height: 1.2;
+    }
+    .pub .title { font-weight: 700; color: #313639; }
+    .pub .authors, .pub .venue { font-size: 1rem; }
+    .pub .venue { color: #313639; font-style: italic; font-weight: 700; }
+    .pub .links { font-size: .95rem; margin-top: .15rem; }
+    .pub .links a + a::before { content: " | "; color: var(--muted); }
+    @media (max-width: 560px) {
+      .pub { grid-template-columns: 1fr; }
+      .pub .teaser { height: 64px; }
+    }
+    .t-tcr { background: linear-gradient(135deg, #3a7bd5, #52adc8); }
+    .t-mhc { background: linear-gradient(135deg, #6a5acd, #9d7fe0); }
+    .t-cfdna { background: linear-gradient(135deg, #e0607e, #f0a35e); }
+
+    /* timeline lists */
+    .item { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+    .item .what { font-weight: 600; color: #313639; }
+    .item .where { color: var(--muted); font-size: .92rem; }
+    .item .when { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    @media (max-width: 560px) { .item { flex-direction: column; gap: 0; } }
+
+    /* footer */
+    footer {
+      max-width: 1180px; margin: 3rem auto 0; padding: 1.4rem 1.5rem 2rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--muted); margin-right: 1rem; }
+
+    .interest { margin: 0 0 .7rem; }
+    .interest b { color:#313639; }
+    .bul { margin:.3rem 0 0; padding-left:1.1rem; font-size:.93rem; }
+    .bul li { margin:.15rem 0; }
+    .item { flex-wrap: nowrap; }
+    .sub { font-size:1.05rem; color:#313639; margin:1.6rem 0 .7rem; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; color:#fff; background:#7a8288; border-radius:3px; padding:0 .35rem; margin-right:.4rem; vertical-align:1px; }
+    .skills { display:grid; grid-template-columns: 200px 1fr; gap:.4rem 1rem; font-size:1rem; }
+    .skills dt { font-weight:600; color:#313639; }
+    .skills dd { margin:0; }
+    @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
+    .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
+    .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+
+    .thumb { display:flex; align-items:center; justify-content:center; height:120px; border:1px solid #e5e7e8; border-radius:6px; background:#fff; overflow:hidden; padding:4px; }
+    .thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+    .thumb:hover { border-color:#52adc8; }
+    .pub { grid-template-columns: 190px 1fr !important; }
+    @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
+
+    /* ---- publication cards v2 ---- */
+    .pub { grid-template-columns: 230px 1fr !important; gap: 1.4rem !important; align-items: center;
+           padding: 1.1rem 0; margin: 0 !important; border-bottom: 1px solid #eef0f1; }
+    .pub:last-of-type { border-bottom: none; }
+    .thumb { height: 150px !important; background: #fafbfb !important; border: 1px solid #e5e7e8; border-radius: 8px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .15s, transform .15s; padding: 6px !important; }
+    .thumb:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .pub .title { font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+    .pub .authors { color: #5b6268; margin-bottom: .15rem; }
+    .pub .venue { font-style: normal !important; font-weight: 700 !important; color: #2f7f93 !important; }
+    .pub .venue .note { font-weight: 400; color: var(--muted); }
+    .pub .links { margin-top: .5rem !important; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pub .links a + a::before { content: none !important; }
+    .pub .links a { font-size: .82rem; padding: .12rem .7rem; border: 1px solid #c9dfe5; border-radius: 4px;
+                    color: #2f7f93; background: #fff; text-decoration: none; }
+    .pub .links a:hover { background: #2f7f93; color: #fff; border-color: #2f7f93; }
+    .sub { font-weight: 700; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em;
+           font-size: .85rem !important; margin: 2rem 0 .2rem !important; }
+    @media (max-width:640px){ .pub{grid-template-columns:1fr !important;} .thumb{height:190px !important;} }
+    .pub .title a { color: #313639; } .pub .title a:hover { color: #2f7f93; text-decoration: none; }
+
+    /* sidebar icon brand colors + hanging indent */
+    .sidebar li { display: flex; align-items: flex-start; }
+    .sidebar li a { display: flex; align-items: flex-start; }
+    .sidebar li i { flex: 0 0 1.3rem; margin-top: .25rem; }
+    .sidebar .fa-location-dot { color: var(--muted) !important; }
+    .sidebar .fa-building-columns { color: var(--muted) !important; }
+    .sidebar .fa-envelope { color: var(--muted) !important; }
+    .sidebar .fa-google-scholar { color: #4285F4 !important; }
+    .sidebar .fa-orcid { color: #A6CE39 !important; }
+    .sidebar .fa-github { color: #181717 !important; }
+    .sidebar .fa-linkedin { color: #0A66C2 !important; }
+    .sidebar .fa-file-lines { color: #E5252A !important; }
+
+    /* ---------- theme toggle + dark mode ---------- */
+    .theme-btn { background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--text);
+                 padding: .2rem .45rem; border-radius: 6px; line-height: 1; }
+    .theme-btn:hover { background: rgba(127,127,127,.15); }
+    html[data-theme="dark"] body { background: #1b1f23; color: #c9ced3; }
+    html[data-theme="dark"] .masthead { background: rgba(27,31,35,.96); border-color: #2c3238; }
+    html[data-theme="dark"] .masthead a, html[data-theme="dark"] .theme-btn,
+    html[data-theme="dark"] .sidebar li a { color: #d4d8dc; }
+    html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] .sidebar h3,
+    html[data-theme="dark"] .pub .title, html[data-theme="dark"] .pub .title a,
+    html[data-theme="dark"] .pubpage .auth b, html[data-theme="dark"] .pub .authors b, html[data-theme="dark"] main b { color: #eef0f2; }
+    html[data-theme="dark"] main h2 { border-color: #2c3238; }
+    html[data-theme="dark"] a { color: #6cc4dc; }
+    html[data-theme="dark"] .pub { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .authors, html[data-theme="dark"] .pubpage .auth { color: #aab1b7; }
+    html[data-theme="dark"] .pub .venue { color: #6cc4dc !important; }
+    html[data-theme="dark"] .thumb, html[data-theme="dark"] .pubpage .figbox { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .links a, html[data-theme="dark"] .pubpage .btns a, html[data-theme="dark"] .pubpage summary {
+      background: transparent; border-color: #3a5560; color: #6cc4dc; }
+    html[data-theme="dark"] .pub .links a:hover, html[data-theme="dark"] .pubpage .btns a:hover, html[data-theme="dark"] .pubpage summary:hover {
+      background: #2f7f93; color: #fff; }
+    html[data-theme="dark"] .pubpage pre { background: #22272c; border-color: #2c3238; color: #c9ced3; }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager > *:first-child { border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar img.avatar { background: #1b1f23; border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar .fa-github { color: #e6e6e6 !important; }
+    html[data-theme="dark"] footer { border-color: #2c3238; }
+  </style>
+
+  <style>
+    .masthead a.here { color: var(--accent) }
+    main h1.blogtitle { margin-bottom:.15rem }
+    .blog-intro { color:var(--muted); margin:0 0 1.6rem; font-size:.94rem; max-width:46rem }
+    .filters { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 1.6rem; padding-bottom:1.1rem;
+      border-bottom:1px solid var(--border) }
+    .filters button { font:inherit; font-size:.8rem; cursor:pointer; padding:.2rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .filters button:hover { border-color:var(--accent); color:var(--accent) }
+    .filters button[aria-pressed="true"] { background:var(--link); border-color:var(--link); color:#fff }
+    .post { display:flex; gap:1rem; padding:1.05rem 0; border-bottom:1px solid var(--border) }
+    .post .num { color:var(--muted); font-size:.82rem; min-width:1.7rem; padding-top:.15rem;
+      font-variant-numeric:tabular-nums }
+    .post .ptitle { font-weight:600; line-height:1.35 }
+    .post .ptitle a { text-decoration:none }
+    .post .ptitle a:hover { text-decoration:underline }
+    .post .meta, .postmeta { color:var(--muted); font-size:.82rem; margin-top:.2rem }
+    .post .dek { font-size:.9rem; margin-top:.35rem }
+    .post .ptags { margin-top:.45rem; display:flex; gap:.35rem; flex-wrap:wrap }
+    .post .ptags span { font-size:.72rem; padding:.1rem .45rem; border-radius:2px;
+      background:var(--border); color:var(--muted) }
+
+    .article { max-width:46rem }
+    .article h1 { margin-bottom:.2rem; line-height:1.25 }
+    .article .postmeta { margin:0 0 1.5rem }
+    .article .lede { font-size:1.02rem; color:var(--text); margin:0 0 1.5rem }
+    .article h2 { margin:2.1rem 0 .7rem; padding-bottom:.3rem; border-bottom:1px solid var(--border);
+      font-size:1.12rem }
+    .article h3 { margin:1.5rem 0 .5rem; font-size:1rem }
+    .article p { margin:0 0 1rem }
+    .article ul, .article ol { margin:0 0 1rem; padding-left:1.3rem }
+    .article li { margin:.3rem 0 }
+    .article figure { margin:1.6rem 0; text-align:center }
+    .article figure figcaption { color:var(--muted); font-size:.82rem; margin-top:.55rem;
+      text-align:left; line-height:1.55 }
+    .article .callout { border-left:3px solid var(--accent); background:rgba(82,173,200,.07);
+      padding:.75rem .95rem; margin:1.5rem 0; font-size:.93rem; border-radius:0 3px 3px 0 }
+    .article .callout p:last-child { margin-bottom:0 }
+    .article code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em;
+      background:var(--border); padding:.1rem .3rem; border-radius:2px }
+    .article pre { background:var(--border); padding:.8rem .95rem; border-radius:3px; overflow-x:auto;
+      font-size:.84rem; line-height:1.5; margin:1.2rem 0 }
+    .article pre code { background:none; padding:0 }
+    .refs { margin-top:2.4rem; padding-top:1.1rem; border-top:1px solid var(--border); font-size:.86rem }
+    .refs h2 { border:none; margin:0 0 .6rem; font-size:1rem; padding:0 }
+    .refs ol { padding-left:1.2rem; color:var(--muted) }
+    .refs li { margin:.4rem 0 }
+    .katex { font-size:1.02em }
+    .katex-display { margin:1.3rem 0; overflow-x:auto; overflow-y:hidden; padding:.2rem 0 }
+    html[data-theme="dark"] .filters, html[data-theme="dark"] .post,
+    html[data-theme="dark"] .article h2, html[data-theme="dark"] .refs { border-color:#2c3238 }
+    html[data-theme="dark"] .filters button { border-color:#2c3238; color:#aab1b7 }
+    html[data-theme="dark"] .post .ptags span, html[data-theme="dark"] .article code,
+    html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
+    html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
+    @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+  </style>
+
+</head>
+<body>
+
+<header class="masthead">
+    <nav>
+      <a class="site-title" href="../index.html">Pham Nguyen My Diem</a>
+      <a href="../index.html#publications">Publications</a>
+      <a href="../cv.pdf">CV</a>
+      <a href="index.html">Blog</a>
+      <button class="theme-btn" id="theme-toggle" title="toggle theme" aria-label="toggle theme"><i class="fa-solid fa-sun"></i></button>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="sidebar">
+      <img class="avatar" src="https://github.com/ddiem-ri-4D.png" alt="My-Diem Nguyen Pham" />
+      <h3>Pham Nguyen My Diem</h3>
+      <p class="bio">Senior Machine Learning Engineer<br/>AI for Bioinformatics</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>Ho Chi Minh City, Vietnam</li>
+        <li><i class="fa-solid fa-building-columns"></i>Gene Solutions – Medical Genetics Institute</li>
+        <li><a href="mailto:mydiem1802@gmail.com"><i class="fa-solid fa-envelope"></i>Email</a></li>
+        <li><a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i>Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+        <li><a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i>LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <main class="article">
+      <h1>What a Broken Piece of DNA Remembers</h1>
+      <div class="postmeta">December 2026 &middot; 6 min read &middot; cfDNA &middot; fragmentomics &middot; NIPT</div>
+<p class="lede">When a cell dies, its DNA gets chopped up and some of the pieces end up in the bloodstream. For a long time this was treated as noise — degraded material on its way to being cleared. It turns out the chopping is not random, and the pattern it leaves behind is informative enough to diagnose things.</p>
+
+<p>This is the idea behind fragmentomics, and it is one of my favourite examples of a field finding signal in what everyone else had labelled garbage.</p>
+
+<h2>Why 167 base pairs?</h2>
+
+<p>Plot the lengths of cell-free DNA fragments from a blood sample and you do not get a smooth curve. You get a sharp peak just above 160 base pairs, a smaller bump near twice that, and — if your data is good — a set of small ripples about 10 bp apart.</p>
+
+<figure>
+
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="A cell-free DNA fragment length histogram peaking near 167 base pairs with smaller repeating peaks about 10 base pairs apart."
+     style="max-width:100%;height:auto">
+  <g color="#52adc8">
+    <path d="M50 215 L90 212 L130 205 L165 186 L185 150 L200 108 L212 72 L222 58 L232 70 L244 104 L258 146
+             L272 172 L286 183 L298 176 L310 184 L324 190 L336 184 L350 191 L364 196 L380 192 L396 198
+             L420 203 L450 208 L500 212 L560 214 L610 215"
+          fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="222" y1="58" x2="222" y2="215" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity=".6"/>
+  </g>
+  <line x1="40" y1="215" x2="625" y2="215" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
+  <line x1="40" y1="215" x2="40" y2="40" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
+  <text x="222" y="44" font-size="13" fill="#52adc8" text-anchor="middle" font-weight="600">~167 bp</text>
+  <text x="300" y="160" font-size="12" fill="currentColor" fill-opacity=".6">one nucleosome + linker</text>
+  <text x="430" y="178" font-size="12" fill="currentColor" fill-opacity=".6">~10 bp ripples</text>
+  <text x="335" y="245" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle">fragment length (bp)</text>
+  <text x="20" y="130" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 20 130)">count</text>
+</svg>
+
+<figcaption><b>The shape everyone recognises.</b> The dominant peak sits around 167 bp: roughly 147 bp wrapped around a nucleosome plus about 20 bp of linker DNA. The 10 bp ripples come from the helical turn of DNA, which makes some positions on the nucleosome surface more exposed to cutting than others.</figcaption>
+</figure>
+
+<p>The explanation is pleasingly physical. DNA in a cell is not loose string; it is wound around histone proteins into nucleosomes, about 147 bp per turn, with short linker stretches in between. When nucleases chew through dying cells, the linkers are exposed and the wrapped DNA is protected. So fragment lengths cluster at the size of what a nucleosome shields.</p>
+
+<p>This matters because nucleosome positioning is <em>not the same in every cell type</em>. Where the nucleosomes sit depends on which genes are open and which are shut, and that depends on what the cell was doing for a living. The fragment pattern therefore carries a faint signature of tissue of origin.</p>
+
+<div class="callout">
+<p>That is the whole trick: fragment length and position are a readout of chromatin structure, and chromatin structure is a readout of cell identity. You are doing a kind of indirect epigenetics with a ruler.</p>
+</div>
+
+<h2>End motifs: the last four letters</h2>
+
+<p>There is a second, cheaper signal in the same data. Look at the first few bases at the 5′ end of each fragment — typically four — and count how often each 4-mer appears. With four bases over four positions you get 256 possible motifs, so each sample becomes a 256-dimensional frequency vector:</p>
+
+$$m_k = \frac{n_k}{\sum_{j=1}^{256} n_j}, \qquad k = 1, \dots, 256$$
+
+<p>Why would this carry information? Because the nucleases doing the cutting have sequence preferences, and which nucleases are active differs between tissues and between healthy and diseased states. Shift the enzyme balance and you shift the motif distribution.</p>
+
+<p>It is a lovely feature in practice: cheap to compute, works on shallow sequencing, and does not need you to call a single variant. You are not looking for mutations at all — you are looking at the <em>style</em> of the cutting.</p>
+
+<h3>And a few more</h3>
+
+<p>Beyond lengths and end motifs, the usual fragmentomic toolkit includes fragment size ratios in genomic bins, coverage patterns around transcription start sites, and copy-number signal from the same shallow data. Recent assays tend to stack several of these: one oral-cancer study combined fragment size ratio, copy number variation and repetitive element profiles through a stacked ensemble
+<a href="https://link.springer.com/article/10.1186/s12885-026-16606-x" target="_blank" rel="noopener">[1]</a>,
+and an ovarian cancer assay fused fragmentomic features with the serum markers CA125 and HE4
+<a href="https://link.springer.com/article/10.1186/s12964-026-02908-x" target="_blank" rel="noopener">[2]</a>.
+Individually each feature is weak. Together they are surprisingly not.</p>
+
+<h2>The interesting part: it is leaving oncology</h2>
+
+<p>Fragmentomics grew up in cancer detection, and that is still where most of the money is. The DELFI platform is the best-known example, and an AI-based fragmentome classifier for hepatocellular carcinoma was validated across two distinct populations this year
+<a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">[3]</a>.</p>
+
+<p>But here is the trend I find more interesting. The same work found the approach could detect liver fibrosis and cirrhosis
+<a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">[3]</a>,
+and a separate prototype method identified liver disease from fragmentomic patterns, with a machine-learning classifier that outperformed standard methods at distinguishing early liver disease from fibrosis and cirrhosis
+<a href="https://www.genomeweb.com/molecular-diagnostics/liquid-biopsy-moves-beyond-cancer-cell-free-dna-fragmentomics-method-ids" target="_blank" rel="noopener">[4]</a>.</p>
+
+<p>Once you say it out loud the logic is obvious. Nothing about nucleosome positioning is specific to tumours. <em>Any</em> condition that changes which cells are dying, or how their chromatin is arranged, should leave a fragmentomic trace. Cancer was simply the first place anyone looked hard.</p>
+
+<h2>Where pregnancy comes in</h2>
+
+<p>This is the part I work on, so take the enthusiasm with the appropriate pinch of salt.</p>
+
+<p>During pregnancy, a fraction of the cell-free DNA in maternal blood comes from the placenta. Non-invasive prenatal testing already exploits this to screen for chromosomal conditions, which means the sequencing is <em>already being done</em>, on millions of samples, for a different purpose.</p>
+
+<p>So the question becomes: is there anything else in that data? If placental and maternal cells have different chromatin states, and if a pregnancy heading toward preterm birth or gestational diabetes differs in which cells are turning over, then the fragment patterns should differ too — before any clinical sign appears.</p>
+
+<p>That is the bet, and it is the bet behind our own work on first-trimester preterm birth prediction
+<a href="https://doi.org/10.1016/j.xagr.2026.100692" target="_blank" rel="noopener">[5]</a>.
+I will not oversell it here: these are early models on cohorts that need to get much larger, and the honest state of the field is "promising signal, not yet a test". But the appeal is hard to ignore — a prediction from a blood draw a woman was having anyway, at a point early enough for the prediction to be useful.</p>
+
+<h2>The thing to watch</h2>
+
+<p>The field's biggest weakness right now is the same one as everywhere else in this blog: these are weak signals, extracted by flexible models, from cohorts that are usually small and single-centre. A systematic review this month noted that most studies use supervised machine learning, with some adding multimodal architectures that combine liquid biopsy with radiomics or clinical variables
+<a href="https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2026.1850705/full" target="_blank" rel="noopener">[6]</a>.
+Flexible models plus weak signals plus small cohorts is exactly the recipe that produces results which do not replicate.</p>
+
+<p>Multi-centre validation is not a formality here. It is the entire question.</p>
+
+<div class="refs">
+<h2>References</h2>
+<ol>
+<li>A cfDNA fragmentomics-based liquid biopsy assay for early detection of oral cancer. <i>BMC Cancer</i>, 2026. <a href="https://link.springer.com/article/10.1186/s12885-026-16606-x" target="_blank" rel="noopener">link</a></li>
+<li>A machine learning framework combining cfDNA fragmentomics and serum biomarkers for early ovarian cancer detection. <a href="https://link.springer.com/article/10.1186/s12964-026-02908-x" target="_blank" rel="noopener">link</a></li>
+<li>AI-based cfDNA fragmentome classifier for hepatocellular carcinoma. <i>The ASCO Post</i>, August 2026. <a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">link</a></li>
+<li>Liquid biopsy moves beyond cancer as cfDNA fragmentomics identifies liver disease. <i>GenomeWeb</i>. <a href="https://www.genomeweb.com/molecular-diagnostics/liquid-biopsy-moves-beyond-cancer-cell-free-dna-fragmentomics-method-ids" target="_blank" rel="noopener">link</a></li>
+<li>Pham M-D N. et al. First-trimester non-invasive prediction of preterm birth using cell-free DNA fragmentomics. <i>AJOG Global Reports</i>, 2026. <a href="https://doi.org/10.1016/j.xagr.2026.100692" target="_blank" rel="noopener">doi:10.1016/j.xagr.2026.100692</a></li>
+<li>AI-enabled liquid biopsy in cancer: a systematic review and meta-analysis. <i>Frontiers in Oncology</i>, 2026. <a href="https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2026.1850705/full" target="_blank" rel="noopener">link</a></li>
+</ol>
+</div>
+      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>Your Model Aced the Test. It Just Memorised the Answers.</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>Soft Labels, or How a Small Model Learns What a Big One Knows</small></a></div>
+    </main>
+  </div>
+
+  <footer>
+    <div>
+      <a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i> Scholar</a>
+      <a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i> ORCID</a>
+      <a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+    <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+
+
+  <script>
+    (function(){
+      var b=document.getElementById('theme-toggle'); if(!b) return;
+      function icon(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+        b.innerHTML=d?'<i class="fa-solid fa-moon"></i>':'<i class="fa-solid fa-sun"></i>';}
+      icon();
+      b.addEventListener('click',function(){
+        var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',d);
+        try{localStorage.setItem('theme',d);}catch(e){}
+        icon();
+      });
+    })();
+  </script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+</body>
+</html>
