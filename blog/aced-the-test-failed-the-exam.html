@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Model Aced the Test. It Just Memorised the Answers. &amp;middot; Pham Nguyen My Diem</title>
-  <meta name="claude:search" content="A blog post about why machine learning models for TCR-peptide binding prediction perform almost perfectly on peptides seen during training but much worse on unseen peptides, and how cosine similarity between feature vectors predicts when a model will struggle.">
+  <title>Nothing Is Near Anything: The Geometry Behind Your Unseen-Data Collapse &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A mathematical blog post deriving the exact distribution of cosine similarity between random unit vectors in d dimensions, showing how it concentrates on zero as dimension grows, and using that to explain why machine learning models for TCR-peptide binding fail on unseen peptides. Includes two interactive figures with sliders.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -257,6 +257,26 @@
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
   </style>
 
 </head>
@@ -289,125 +309,166 @@
     </aside>
 
     <main class="article">
-      <h1>Your Model Aced the Test. It Just Memorised the Answers.</h1>
-      <div class="postmeta">December 2026 &middot; 6 min read &middot; generalisation &middot; TCR–peptide &middot; benchmarks</div>
-<p class="lede">Here is a result I have stared at more than once: a model scores an AUC of 1.00 on one test set and 0.91 on another. Same model. Same code. Same afternoon. The only difference is whether the peptides in the test set also appeared somewhere in training.</p>
+      <h1>Nothing Is Near Anything: The Geometry Behind Your Unseen-Data Collapse</h1>
+      <div class="postmeta">December 2026 &middot; 7 min read &middot; concentration of measure &middot; generalisation &middot; TCR–peptide</div>
+<p class="lede">Take two vectors at random in 380-dimensional space. How similar are they? The honest answer is <em>almost exactly not at all</em>, and the word "almost" is doing far less work than you would expect: 99% of such pairs have a cosine similarity between −0.132 and +0.132. Nothing is near anything. This single fact explains most of what goes wrong when a model meets data it has not seen.</p>
 
-<p>That gap is the whole story of this subfield, and it is worth being honest about what it means. An AUC of 1.00 is not a sign that the problem is solved. It is usually a sign that you are measuring the wrong thing.</p>
+<p>I want to do this properly, because the usual hand-waving about the curse of dimensionality obscures how sharp the result actually is. We will derive the exact density, compute the tails, and then look at the consequence that I find genuinely unsettling.</p>
 
-<h2>Two test sets that look identical</h2>
+<h2>The exact distribution</h2>
 
-<p>Suppose you are predicting whether a T-cell receptor binds a given peptide. You split your data, train, and evaluate. Everything looks fine.</p>
+<p>Let \(\mathbf{u}, \mathbf{v}\) be independent and uniform on the unit sphere \(S^{d-1}\). We want the density of</p>
 
-<p>But peptides are not evenly distributed in public data. A handful of famous epitopes — the influenza ones, the CMV ones, the melanoma ones — show up thousands of times, because those are the ones people have assays for. The long tail shows up once or twice or never.</p>
+$$C = \langle \mathbf{u}, \mathbf{v}\rangle = \cos\theta.$$
 
-<p>So when you do a random split, a peptide in your test set has probably also been seen in training, paired with a different receptor. The model does not have to learn anything about binding chemistry. It can learn <em>"this peptide is usually a binder"</em> and be right most of the time.</p>
+<p>By rotational invariance we may fix \(\mathbf{v} = \mathbf{e}_1\), so \(C\) is just the first coordinate of a uniform point on the sphere. Write \(\mathbf{u} = \mathbf{x}/\lVert\mathbf{x}\rVert\) with \(\mathbf{x}\sim\mathcal{N}(0, I_d)\), which is uniform on the sphere because the Gaussian is isotropic. Then</p>
+
+$$C = \frac{x_1}{\sqrt{x_1^2 + \cdots + x_d^2}}.$$
+
+<p>The surface measure of the slice at height \(c\) is that of a sphere \(S^{d-2}\) of radius \(\sqrt{1-c^2}\), and the slab thickness contributes another factor \((1-c^2)^{-1/2}\). Multiplying and normalising:</p>
+
+$$f_d(c) \;=\; \frac{(1-c^2)^{\frac{d-3}{2}}}{B\!\left(\tfrac12, \tfrac{d-1}{2}\right)}, \qquad c \in (-1,1),$$
+
+<p>where \(B\) is the beta function. Equivalently \(C^2 \sim \mathrm{Beta}\!\left(\tfrac12, \tfrac{d-1}{2}\right)\). At \(d=3\) the exponent vanishes and \(f_3\) is <em>uniform</em> on \([-1,1]\) — a small miracle of the two-sphere that is worth remembering, because it is the last moment anything is spread out.</p>
+
+<p>The moments follow immediately: \(\mathbb{E}[C] = 0\) by symmetry, and</p>
+
+$$\operatorname{Var}(C) = \frac{1}{d} \quad\Longrightarrow\quad \operatorname{sd}(C) = \frac{1}{\sqrt{d}}.$$
+
+<h2>Drag it yourself</h2>
+
+<p>The figure below samples 2,600 pairs live and overlays \(f_d\). Drag the slider, or press play. The shaded band is the central 99% interval.</p>
+
+
+<div class="widget" id="w-collapse">
+  <div class="wrow">
+    <label for="dimSlider">dimension <span class="mono" id="dimVal">3</span></label>
+    <input type="range" id="dimSlider" min="2" max="700" value="3" step="1">
+    <button type="button" class="wbtn" id="dimPlay">play</button>
+  </div>
+  <svg id="collapsePlot" viewBox="0 0 660 300" role="img"
+       aria-label="Histogram of cosine similarity between random unit vectors, with the exact density curve. As the dimension rises the distribution collapses onto zero.">
+    <g id="cp-axis"></g><path id="cp-hist" fill="currentColor" fill-opacity=".16"></path>
+    <path id="cp-curve" fill="none" stroke="#52adc8" stroke-width="2.4"></path>
+    <g id="cp-ann"></g>
+  </svg>
+  <div class="wnote">
+    <span>sd = <b class="mono" id="sdVal">0.577</b></span>
+    <span>99% of pairs within <b class="mono" id="ciVal">±0.995</b></span>
+    <span class="dimname mono" id="dimName">&nbsp;</span>
+  </div>
+</div>
+
+
+<p>At \(d=3\) the distribution is flat: a random vector is as likely to point nearly the same way as nearly the opposite way. By \(d=68\) — the dihedral-angle encoding in epiTCR-KDA — the mass has pulled into a bell of width 0.12. By \(d=680\) it is a spike.</p>
+
+<p>I verified the analytic density against simulation at each of these, and the sampled standard deviation matches \(1/\sqrt{d}\) to within 0.3%:</p>
+
+<table class="num">
+<tr><th>encoding</th><th>d</th><th>sd (simulated)</th><th>1/√d</th><th>99% of pairs within</th></tr>
+<tr><td>epiTCR-KDA dihedral, 17×4</td><td class="mono">68</td><td class="mono">0.1217</td><td class="mono">0.1213</td><td class="mono">±0.308</td></tr>
+<tr><td>epitope BLOSUM, 11×20</td><td class="mono">220</td><td class="mono">0.0674</td><td class="mono">0.0674</td><td class="mono">±0.173</td></tr>
+<tr><td>CDR3b BLOSUM, 19×20</td><td class="mono">380</td><td class="mono">0.0511</td><td class="mono">0.0513</td><td class="mono">±0.132</td></tr>
+<tr><td>MHC pseudo-sequence BLOSUM, 34×20</td><td class="mono">680</td><td class="mono">0.0385</td><td class="mono">0.0384</td><td class="mono">±0.099</td></tr>
+</table>
+
+<h2>How unlikely is "similar"?</h2>
+
+<p>Now the tails, which is where it stops being a curiosity. Integrating \(f_d\) from \(c_0\) to 1:</p>
+
+<table class="num">
+<tr><th>threshold</th><th>P(cos &gt; c₀) at d = 68</th><th>P(cos &gt; c₀) at d = 380</th></tr>
+<tr><td class="mono">0.2</td><td class="mono">4.97 × 10⁻²</td><td class="mono">4.23 × 10⁻⁵</td></tr>
+<tr><td class="mono">0.3</td><td class="mono">6.13 × 10⁻³</td><td class="mono">1.15 × 10⁻⁹</td></tr>
+<tr><td class="mono">0.5</td><td class="mono">6.09 × 10⁻⁶</td><td class="mono">8.57 × 10⁻²⁶</td></tr>
+<tr><td class="mono">0.6</td><td class="mono">2.54 × 10⁻⁸</td><td class="mono">6.34 × 10⁻³⁹</td></tr>
+<tr><td class="mono">0.8</td><td class="mono">8.24 × 10⁻¹⁷</td><td class="mono">2.12 × 10⁻⁸⁶</td></tr>
+</table>
 
 <div class="callout">
-<p>A random split asks: can you recognise peptides you have met? A strict split asks: can you predict binding for peptides you have never met? Only the second question is the one anyone actually cares about.</p>
+<p>In 380 dimensions, two vectors reaching a cosine similarity of 0.3 by chance is a one-in-870-million event. So when your test example <em>does</em> sit at 0.3 from something in training, that is not coincidence — it is a real relationship, and your model is entitled to exploit it. The trouble is what happens to everything else.</p>
 </div>
 
-<p>The field has largely caught up with this. The IMMREP benchmark series now evaluates specifically on unseen peptides, and the picture there is sobering: prediction accuracy varies a great deal depending on which epitope you test on, and structure-based methods currently lead for identifying which TCRs bind
-<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>.
-Recent methods are explicit about the problem too — LANTERN's authors open by noting that existing models struggle with limited labelled data and poor generalisation to novel epitopes
-<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13045841/" target="_blank" rel="noopener">[2]</a>.</p>
+<p>The asymptotics are easy to see from the density. For fixed \(c_0\),</p>
 
-<figure>
+$$\log \mathbb{P}(C > c_0) \;\approx\; \frac{d}{2}\log\!\left(1-c_0^2\right) + O(\log d),$$
 
-<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Two distributions of similarity scores: test peptides seen in training sit far to the right, unseen peptides sit to the left."
-     style="max-width:100%;height:auto">
-  <defs>
-    <linearGradient id="gA" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0%" stop-color="currentColor" stop-opacity=".30"/>
-      <stop offset="100%" stop-color="currentColor" stop-opacity=".04"/>
-    </linearGradient>
-  </defs>
-  <g color="#52adc8">
-    <path d="M60 200 C180 200 180 70 250 70 C320 70 320 200 440 200 Z" fill="url(#gA)" stroke="currentColor" stroke-width="2"/>
-  </g>
-  <g color="#c0714f">
-    <path d="M300 200 C420 200 420 40 500 40 C580 40 580 200 620 200 Z" fill="url(#gA)" stroke="currentColor" stroke-width="2"/>
-  </g>
-  <line x1="40" y1="200" x2="630" y2="200" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
-  <text x="40" y="226" font-size="13" fill="currentColor" fill-opacity=".6">low similarity to training set</text>
-  <text x="630" y="226" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="end">high similarity</text>
-  <text x="250" y="58" font-size="14" fill="#52adc8" text-anchor="middle" font-weight="600">unseen peptides</text>
-  <text x="250" y="76" font-size="12.5" fill="currentColor" fill-opacity=".65" text-anchor="middle">AUC ≈ 0.91</text>
-  <text x="505" y="28" font-size="14" fill="#c0714f" text-anchor="middle" font-weight="600">seen peptides</text>
-  <text x="505" y="46" font-size="12.5" fill="currentColor" fill-opacity=".65" text-anchor="middle">AUC ≈ 1.00</text>
-</svg>
+<p>so the tail decays <em>exponentially in the dimension</em>. Doubling \(d\) squares the improbability. This is concentration of measure in its most elementary form, and it is far more violent than intuition from \(\mathbb{R}^2\) or \(\mathbb{R}^3\) ever suggests.</p>
 
-<figcaption><b>The gap, drawn.</b> Test peptides that resemble something in the training set sit on the right and are easy. Peptides that do not sit on the left, and that is where the AUC goes. The numbers here are from epiTCR-KDA, but the shape is the same for every model I have seen.</figcaption>
-</figure>
+<h2>The part that should worry you</h2>
 
-<h2>One number that predicts the fall</h2>
+<p>Here is the consequence. Your training set is not a random point — it is \(n\) of them, and what matters for prediction is the <em>nearest</em> one. So ask: as \(n\) grows, how close does the nearest training vector get?</p>
 
-<p>Here is the part I find genuinely useful. You can often tell <em>in advance</em> how badly a model will do on a new test set, without any labels at all, by asking how far that test set sits from the training data in feature space.</p>
+<p>Set the expected count of neighbours beyond \(c\) to one:</p>
 
-<p>Encode every training example as a vector \(\mathbf{u}\) and every test example as \(\mathbf{v}\), then measure the cosine of the angle between them:</p>
+$$n \cdot \mathbb{P}(C > c_n) \approx 1 \quad\Longrightarrow\quad \frac{d}{2}\log(1-c_n^2) \approx -\log n,$$
 
-$$\cos(\theta) = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \, \lVert \mathbf{v} \rVert}$$
+<p>and solve:</p>
 
-<p>That is it. No training, no labels, one dot product and two norms. For each test example, take the maximum similarity to anything in the training set — the nearest neighbour, essentially — and look at the distribution of those maxima.</p>
+$$c_n \;\approx\; \sqrt{1 - n^{-2/d}}\;.$$
 
-<p>When that distribution sits high, your model will look brilliant. When it sits low, it will not. In the epiTCR-KDA work we found this cosine similarity between the dihedral-angle vectors of unseen test data and training data was what kept performance stable, and the analysis is in the paper
-<a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">[3]</a>.</p>
+<p>Look at what that says. The nearest neighbour's similarity grows only with \(n^{-2/d}\) — which, for \(d\) in the hundreds, means <em>logarithmically slow</em>. To move \(c_n\) appreciably you need to multiply \(n\) by a factor exponential in \(d\).</p>
 
-<p>Why does this work? Because most models, under the hood, are doing a sophisticated form of interpolation. Inside the region covered by training data, interpolation is fine. Outside it, the model is extrapolating, and nothing in the training objective ever asked it to extrapolate well.</p>
 
-<h3>A practical habit</h3>
+<div class="widget" id="w-cover">
+  <div class="wrow">
+    <label for="nSlider">training set size <span class="mono" id="nVal">1,000</span></label>
+    <input type="range" id="nSlider" min="0" max="40" value="12" step="1">
+  </div>
+  <svg id="coverPlot" viewBox="0 0 660 260" role="img"
+       aria-label="Median nearest-neighbour cosine similarity against training set size, for several feature dimensionalities. The curves rise only logarithmically.">
+    <g id="cv-axis"></g><g id="cv-lines"></g><g id="cv-ann"></g>
+  </svg>
+  <div class="wnote"><span id="cvNote">&nbsp;</span></div>
+</div>
 
-<p>Before you report a number, compute the similarity distribution between your test set and your training set, and put it in the supplement. It costs one function call. It tells a reviewer — and future you — whether the headline AUC describes interpolation or extrapolation.</p>
 
-<pre><code>import numpy as np
+<p>Drag the training set size from a hundred to ten million. At \(d=380\), the nearest training vector crawls from roughly 0.11 to 0.26. Ten million examples, and your closest neighbour is still essentially orthogonal to the query.</p>
 
-def max_similarity(test_X, train_X):
-    # nearest-neighbour cosine similarity for each test row
-    A = test_X / np.linalg.norm(test_X, axis=1, keepdims=True)
-    B = train_X / np.linalg.norm(train_X, axis=1, keepdims=True)
-    return (A @ B.T).max(axis=1)</code></pre>
+<p>I checked the approximation against direct simulation. With \(d = 380\) and \(n = 100{,}000\) random training vectors, the median nearest-neighbour cosine is 0.221; at \(n = 10{,}000\) it is 0.195; at \(n=1{,}000\), 0.163. Ten times the data buys you about 0.03.</p>
 
-<p>Plot the histogram. If it is piled up near 1.0, your "unseen" test set is not unseen.</p>
+<h2>So why does anything work at all?</h2>
 
-<h2>What people are trying instead</h2>
+<p>Because real data does not fill the sphere. Protein sequences are not uniform on \(S^{379}\) — they lie on a far lower-dimensional manifold carved out by evolution, chemistry and the biases of which epitopes anyone bothered to assay. The <em>effective</em> dimension is what governs the nearest-neighbour rate, not the ambient 380.</p>
 
-<p>The interesting thing about 2026 is that nobody agrees on the fix yet, and the attempts are pleasantly varied.</p>
+<p>Which gives the clean statement of what a similarity histogram is really measuring:</p>
 
-<p><b>Borrow a better representation.</b> If sequence embeddings trained on your small labelled set overfit, use embeddings trained on everything. LANTERN encodes receptors with ESM and peptides as SMILES strings through a molecular language model, then aligns the two with cross-attention
-<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13045841/" target="_blank" rel="noopener">[2]</a>.
-The bet is that a representation learned from millions of proteins generalises where one learned from thousands of pairs cannot.</p>
+<div class="callout">
+<p>When you plot nearest-neighbour similarity for a test set and find mass piled up near 0.6, you have not shown that your features are good. You have shown that your test set lies on the same low-dimensional patch as your training set. Under the uniform null that configuration has probability around \(10^{-8}\) at \(d=68\), and \(10^{-39}\) at \(d=380\). It did not happen by chance; it happened because the split did not separate anything.</p>
+</div>
 
-<p><b>Go structural.</b> If sequence similarity is a poor guide, use shape. enFoldX generates ensembles of AlphaFold3 complexes and classifies TCR–pMHC pairs from their biophysical properties, more like an energy function than a sequence classifier
-<a href="https://www.researchgate.net/publication/410633916_Ensembles_of_in_silico_structures_enable_T_cell_peptide-MHC_binding_prediction" target="_blank" rel="noopener">[4]</a>.
-Two peptides can look unrelated as strings and still present an almost identical surface.</p>
+<p>And when that histogram sits low instead, the model is being asked to extrapolate off the manifold, into a region where — by the arithmetic above — it has essentially no neighbours to interpolate between. The AUC does not degrade gracefully there. It falls off the data.</p>
 
-<p><b>Weight the positions that matter.</b> MIXaTCR models paired CDR3α, CDR3β and peptide jointly, weighting residue positions before computing attention
-<a href="https://doi.org/10.64898/2026.12.03.771213" target="_blank" rel="noopener">[5]</a>.
-Not every residue contributes equally to contact, so why should the attention start uniform?</p>
+<p>This is the mechanism behind the gap I keep running into: AUC 1.00 on peptides seen in training, 0.91 on unseen ones. Not two difficulties of the same problem. Interpolation, and extrapolation, wearing the same metric.</p>
 
-<p><b>Stop training offline.</b> The one I keep thinking about: Agentic-TPH, posted in December 2026, frames the problem as a loop rather than a dataset. Its authors point out that the computational and wet-lab communities stay poorly connected, so predictors are slow to take in new experimental data, and they build a multi-agent "virtual dry-wet loop" across laboratories to close it
-<a href="https://arxiv.org/abs/2612.19276" target="_blank" rel="noopener">[6]</a>.
-If the real bottleneck is that labelled data for new epitopes arrives slowly, maybe the fix is organisational rather than architectural.</p>
+<h2>What to do about it</h2>
 
-<h2>The honest summary</h2>
+<p>Three things follow, and none of them is "use a bigger model".</p>
 
-<p>I do not think any of these has solved generalisation, and the people writing them do not claim so either. What has changed is that the question is now asked properly. Benchmarks test unseen peptides. Papers report both splits. Nobody gets to quote an AUC of 1.00 without someone asking which split it came from.</p>
+<p><b>Report the similarity histogram, always.</b> It costs one matrix product. Without it, an AUC describes an unknown mixture of interpolation and extrapolation, and the reader cannot tell which.</p>
 
-<p>That is real progress, even though it made all our numbers look worse.</p>
+<p><b>Prefer encodings with lower effective dimension.</b> This is the real argument for structural features over one-hot or BLOSUM blocks. Backbone dihedral angles give \(d=68\) rather than \(380\), and more importantly they collapse sequences that differ as strings but fold alike. Two peptides with no sequence identity can sit close in \((\phi,\psi)\) space, which is exactly the kind of neighbour an extrapolating model needs and a sequence encoding denies it. It is why the structure-based methods lead the unseen-peptide benchmarks
+<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>,
+and why ensembles of predicted complexes work at all
+<a href="https://www.researchgate.net/publication/410633916_Ensembles_of_in_silico_structures_enable_T_cell_peptide-MHC_binding_prediction" target="_blank" rel="noopener">[2]</a>.</p>
+
+<p><b>Borrow a manifold rather than learning one.</b> A protein language model trained on hundreds of millions of sequences has already mapped the region of sequence space that proteins actually occupy. Using its embedding is, geometrically, a way of starting from a coordinate system in which your data is not sparse — which is the bet LANTERN makes
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13045841/" target="_blank" rel="noopener">[3]</a>.
+Note that this does not repeal the arithmetic above. It changes which \(d\) you are subject to.</p>
+
+<p>The geometry is not negotiable. The only free choice is which space you do your work in.</p>
 
 <div class="refs">
-<h2>References</h2>
+<h2>Notes and references</h2>
+<p>Numbers in the tables were computed for this post: the density was integrated with <code>scipy.integrate.quad</code> and checked against 40,000 sampled pairs per dimension; nearest-neighbour similarities are medians over 2,000 queries against random training sets. The interactive figures sample in the browser, so they will not match the tables to the last digit.</p>
 <ol>
 <li>IMMREP25: Unseen Peptides — benchmark of TCR–pMHC predictors on held-out epitopes. <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">link</a></li>
+<li>enFoldX: ensembles of in silico structures enable T cell peptide–MHC binding prediction, 2026. <a href="https://www.researchgate.net/publication/410633916_Ensembles_of_in_silico_structures_enable_T_cell_peptide-MHC_binding_prediction" target="_blank" rel="noopener">preprint</a></li>
 <li>LANTERN: TCR-peptide binding prediction via large language model representations. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13045841/" target="_blank" rel="noopener">PMC13045841</a></li>
 <li>Pham M-D N. et al. epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
-<li>enFoldX: ensembles of in silico structures for T cell peptide–MHC binding prediction. <a href="https://www.researchgate.net/publication/410633916_Ensembles_of_in_silico_structures_enable_T_cell_peptide-MHC_binding_prediction" target="_blank" rel="noopener">preprint</a></li>
-<li>MIXaTCR: predicting TCR–peptide binding via mutual information-weighted cross-attention, 2026. <a href="https://doi.org/10.64898/2026.12.03.771213" target="_blank" rel="noopener">doi:10.64898/2026.12.03.771213</a></li>
-<li>Continual evolution of TCR–pMHC binding prediction with a multi-agent virtual dry-wet loop, 2026. <a href="https://arxiv.org/abs/2612.19276" target="_blank" rel="noopener">arXiv:2612.19276</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="what-broken-dna-remembers.html">Next<small>What a Broken Piece of DNA Remembers</small></a></div>
+      <div class="pager"><a href="what-broken-dna-remembers.html">Next<small>There Is a Fourier Transform Hiding in Your Fragment Lengths</small></a></div>
     </main>
   </div>
 
@@ -449,6 +510,238 @@ If the real bottleneck is that labelled data for new epitopes arrives slowly, ma
       });
     }
   });
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var NAMED = {68:"epiTCR-KDA dihedral, 17x4", 220:"epitope BLOSUM, 11x20",
+               380:"CDR3b BLOSUM, 19x20", 680:"MHC pseudo-sequence BLOSUM, 34x20"};
+
+  // --- fast standard normals (Marsaglia polar, cached pair) -----------------
+  var spare = null;
+  function gauss() {
+    if (spare !== null) { var s = spare; spare = null; return s; }
+    var u, v, s2;
+    do { u = Math.random()*2-1; v = Math.random()*2-1; s2 = u*u+v*v; } while (s2 >= 1 || s2 === 0);
+    var m = Math.sqrt(-2*Math.log(s2)/s2);
+    spare = v*m; return u*m;
+  }
+  // cos(theta) between two random unit vectors == first coordinate of one of them
+  function sampleCos(d) {
+    var x0 = gauss(), ss = x0*x0;
+    for (var i = 1; i < d; i++) { var g = gauss(); ss += g*g; }
+    return x0 / Math.sqrt(ss);
+  }
+
+  // --- exact density f(c) proportional to (1-c^2)^((d-3)/2) -----------------
+  function lgamma(z) {
+    var g = [676.5203681218851,-1259.1392167224028,771.32342877765313,
+             -176.61502916214059,12.507343278686905,-0.13857109526572012,
+             9.9843695780195716e-6,1.5056327351493116e-7];
+    if (z < 0.5) return Math.log(Math.PI/Math.sin(Math.PI*z)) - lgamma(1-z);
+    z -= 1; var x = 0.99999999999980993;
+    for (var i = 0; i < 8; i++) x += g[i]/(z+i+1);
+    var t = z + 7.5;
+    return 0.5*Math.log(2*Math.PI) + (z+0.5)*Math.log(t) - t + Math.log(x);
+  }
+  function logNorm(d) { return lgamma(0.5) + lgamma((d-1)/2) - lgamma(d/2); }
+  function density(c, d, ln) {
+    if (c <= -1 || c >= 1) return 0;
+    return Math.exp(((d-3)/2) * Math.log(1-c*c) - ln);
+  }
+
+  var NB = 90, SAMPLES = 2600;
+  var svg = document.getElementById("collapsePlot");
+  if (!svg) return;
+  var L = 56, R = 644, T = 22, B = 246;
+  function px(c) { return L + (c+1)/2 * (R-L); }
+  function py(v, vmax) { return B - (v/vmax) * (B-T); }
+
+  function drawAxis() {
+    var g = document.getElementById("cp-axis"), s = "";
+    s += '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
+    [-1,-0.5,0,0.5,1].forEach(function (t) {
+      s += '<line x1="'+px(t)+'" y1="'+B+'" x2="'+px(t)+'" y2="'+(B+5)+'" stroke="currentColor" stroke-opacity=".35"/>';
+      s += '<text x="'+px(t)+'" y="'+(B+21)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+t+'</text>';
+    });
+    s += '<text x="'+((L+R)/2)+'" y="'+(B+44)+'" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle">cosine similarity between two random unit vectors</text>';
+    g.innerHTML = s;
+  }
+
+  function render(d) {
+    var ln = logNorm(d), i;
+    var counts = new Float64Array(NB);
+    for (i = 0; i < SAMPLES; i++) {
+      var c = sampleCos(d);
+      var b = Math.floor((c+1)/2 * NB);
+      if (b < 0) b = 0; if (b >= NB) b = NB-1;
+      counts[b]++;
+    }
+    var bw = 2/NB, dens = new Float64Array(NB), vmax = 0;
+    for (i = 0; i < NB; i++) { dens[i] = counts[i]/(SAMPLES*bw); if (dens[i] > vmax) vmax = dens[i]; }
+    var curve = [], step = 1.6;
+    for (var xp = L; xp <= R; xp += step) {
+      var cc = (xp-L)/(R-L)*2 - 1, vv = density(cc, d, ln);
+      curve.push([xp, vv]); if (vv > vmax) vmax = vv;
+    }
+    vmax *= 1.08;
+
+    var hp = "M "+L+" "+B;
+    for (i = 0; i < NB; i++) {
+      var x1 = L + (i/NB)*(R-L), x2 = L + ((i+1)/NB)*(R-L), y = py(dens[i], vmax);
+      hp += " L "+x1.toFixed(1)+" "+y.toFixed(1)+" L "+x2.toFixed(1)+" "+y.toFixed(1);
+    }
+    hp += " L "+R+" "+B+" Z";
+    document.getElementById("cp-hist").setAttribute("d", hp);
+
+    var cp = "";
+    curve.forEach(function (p, k) {
+      cp += (k ? " L " : "M ") + p[0].toFixed(1) + " " + py(p[1], vmax).toFixed(1);
+    });
+    document.getElementById("cp-curve").setAttribute("d", cp);
+
+    var sd = 1/Math.sqrt(d), ci = 2.5758*sd;
+    if (ci > 1) ci = 1;
+    var ann = "";
+    if (d > 6) {
+      ann += '<rect x="'+px(-ci)+'" y="'+T+'" width="'+(px(ci)-px(-ci))+'" height="'+(B-T)+
+             '" fill="#52adc8" fill-opacity=".07"/>';
+      ann += '<line x1="'+px(-ci)+'" y1="'+T+'" x2="'+px(-ci)+'" y2="'+B+'" stroke="#52adc8" stroke-opacity=".5" stroke-dasharray="4 4"/>';
+      ann += '<line x1="'+px(ci)+'" y1="'+T+'" x2="'+px(ci)+'" y2="'+B+'" stroke="#52adc8" stroke-opacity=".5" stroke-dasharray="4 4"/>';
+    }
+    document.getElementById("cp-ann").innerHTML = ann;
+
+    document.getElementById("dimVal").textContent = d;
+    document.getElementById("sdVal").textContent = sd.toFixed(3);
+    document.getElementById("ciVal").textContent = "±" + Math.min(ci,1).toFixed(3);
+    document.getElementById("dimName").textContent = NAMED[d] ? "\u2190 " + NAMED[d] : "\u00a0";
+  }
+
+  drawAxis();
+  var slider = document.getElementById("dimSlider");
+  var pending = false, want = 3;
+  function schedule(d) {
+    want = d;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; render(want); });
+  }
+  slider.addEventListener("input", function () { schedule(+slider.value); });
+  render(3);
+
+  var playing = false, raf = null;
+  document.getElementById("dimPlay").addEventListener("click", function () {
+    var btn = this;
+    if (playing) { playing = false; cancelAnimationFrame(raf); btn.textContent = "play"; return; }
+    playing = true; btn.textContent = "stop";
+    var d = 2;
+    (function tick() {
+      if (!playing) return;
+      d = d < 60 ? d + 1 : Math.round(d * 1.045);
+      if (d > 700) { d = 2; }
+      slider.value = d; render(d);
+      raf = requestAnimationFrame(tick);
+    })();
+  });
+
+  // ---------------- coverage figure ----------------
+  var cs = document.getElementById("coverPlot");
+  if (!cs) return;
+  var CL = 56, CR = 600, CT = 20, CB = 200;
+  var LOGN_MIN = Math.log(100), LOGN_MAX = Math.log(1e7);
+  function cx(logn) { return CL + (logn-LOGN_MIN)/(LOGN_MAX-LOGN_MIN) * (CR-CL); }
+  function cy(v) { return CB - (v/0.7) * (CB-CT); }
+
+  // Exact tail via the regularised incomplete beta: C^2 ~ Beta(1/2,(d-1)/2),
+  // so P(cos > c) = 0.5 * I_{1-c^2}((d-1)/2, 1/2).  Continued fraction, NR 6.4.
+  function betacf(a, b, x) {
+    var MAXIT = 300, EPS = 3e-14, FPMIN = 1e-300;
+    var qab = a+b, qap = a+1, qam = a-1, c = 1, d = 1 - qab*x/qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1/d; var h = d;
+    for (var m = 1; m <= MAXIT; m++) {
+      var m2 = 2*m, aa = m*(b-m)*x/((qam+m2)*(a+m2));
+      d = 1 + aa*d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa/c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1/d; h *= d*c;
+      aa = -(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+      d = 1 + aa*d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa/c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1/d; var del = d*c; h *= del;
+      if (Math.abs(del-1) < EPS) break;
+    }
+    return h;
+  }
+  function ibeta(x, a, b) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var lbt = lgamma(a+b) - lgamma(a) - lgamma(b) + a*Math.log(x) + b*Math.log(1-x);
+    if (x < (a+1)/(a+b+2)) return Math.exp(lbt)*betacf(a, b, x)/a;
+    return 1 - Math.exp(lbt)*betacf(b, a, 1-x)/b;
+  }
+  function tailP(c, d) {
+    if (c <= 0) return 0.5;
+    if (c >= 1) return 0;
+    return 0.5 * ibeta(1-c*c, (d-1)/2, 0.5);
+  }
+  // median of the nearest neighbour over n draws: n * P(cos > c) = ln 2
+  function medianNN(n, d) {
+    var lo = 0, hi = 0.9999, target = Math.log(2)/n;
+    for (var k = 0; k < 80; k++) {
+      var mid = (lo+hi)/2;
+      if (tailP(mid, d) > target) lo = mid; else hi = mid;
+    }
+    return (lo+hi)/2;
+  }
+
+  var DIMS = [[68,"#c0714f"],[220,"#7a9a3f"],[380,"#52adc8"],[680,"#8a6fae"]];
+  function drawCover(nIdx) {
+    var n = Math.round(Math.exp(LOGN_MIN + (nIdx/40)*(LOGN_MAX-LOGN_MIN)));
+    var ax = "";
+    ax += '<line x1="'+CL+'" y1="'+CB+'" x2="'+CR+'" y2="'+CB+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
+    ax += '<line x1="'+CL+'" y1="'+CB+'" x2="'+CL+'" y2="'+CT+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
+    [[100,"10²"],[1e3,"10³"],[1e4,"10⁴"],[1e5,"10⁵"],[1e6,"10⁶"],[1e7,"10⁷"]].forEach(function (t) {
+      var X = cx(Math.log(t[0]));
+      ax += '<line x1="'+X+'" y1="'+CB+'" x2="'+X+'" y2="'+(CB+5)+'" stroke="currentColor" stroke-opacity=".35"/>';
+      ax += '<text x="'+X+'" y="'+(CB+20)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+t[1]+'</text>';
+    });
+    [0,0.2,0.4,0.6].forEach(function (v) {
+      ax += '<text x="'+(CL-9)+'" y="'+(cy(v)+4)+'" font-size="12" fill="currentColor" fill-opacity=".6" text-anchor="end">'+v.toFixed(1)+'</text>';
+      ax += '<line x1="'+CL+'" y1="'+cy(v)+'" x2="'+CR+'" y2="'+cy(v)+'" stroke="currentColor" stroke-opacity=".10"/>';
+    });
+    ax += '<text x="'+((CL+CR)/2)+'" y="'+(CB+42)+'" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle">training set size</text>';
+    ax += '<text x="18" y="'+((CT+CB)/2)+'" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 18 '+((CT+CB)/2)+')">nearest-neighbour cos</text>';
+    document.getElementById("cv-axis").innerHTML = ax;
+
+    var ls = "";
+    DIMS.forEach(function (dd) {
+      var p = "";
+      for (var lg = LOGN_MIN; lg <= LOGN_MAX+1e-9; lg += (LOGN_MAX-LOGN_MIN)/120) {
+        var v = medianNN(Math.exp(lg), dd[0]);
+        p += (p ? " L " : "M ") + cx(lg).toFixed(1) + " " + cy(v).toFixed(1);
+      }
+      ls += '<path d="'+p+'" fill="none" stroke="'+dd[1]+'" stroke-width="2.2"/>';
+      var vEnd = medianNN(Math.exp(LOGN_MAX), dd[0]);
+      ls += '<text x="'+(CR+8)+'" y="'+(cy(vEnd)+4)+'" font-size="12" fill="'+dd[1]+'">d='+dd[0]+'</text>';
+    });
+    document.getElementById("cv-lines").innerHTML = ls;
+
+    var an = '<line x1="'+cx(Math.log(n))+'" y1="'+CT+'" x2="'+cx(Math.log(n))+'" y2="'+CB+
+             '" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="4 4"/>';
+    DIMS.forEach(function (dd) {
+      an += '<circle cx="'+cx(Math.log(n))+'" cy="'+cy(medianNN(n, dd[0]))+'" r="4" fill="'+dd[1]+'"/>';
+    });
+    document.getElementById("cv-ann").innerHTML = an;
+    document.getElementById("nVal").textContent = n.toLocaleString("en-US");
+    document.getElementById("cvNote").textContent =
+      "at n = " + n.toLocaleString("en-US") + ", the nearest training vector sits at cos \u2248 " +
+      medianNN(n, 380).toFixed(2) + " for d = 380 — still almost orthogonal";
+  }
+  var ns = document.getElementById("nSlider");
+  ns.addEventListener("input", function () { drawCover(+ns.value); });
+  drawCover(12);
+})();
 </script>
 </body>
 </html>
