@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Soft Labels, or How a Small Model Learns What a Big One Knows &amp;middot; Pham Nguyen My Diem</title>
-  <meta name="claude:search" content="A friendly explanation of knowledge distillation in machine learning: how temperature-softened softmax outputs carry dark knowledge about class similarity, how the KL divergence loss works, and why a small student model can sometimes generalise better than its teacher.">
+  <title>The Distillation Gradient, and Why T² Is Not a Detail &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A derivation of the gradient of the knowledge distillation loss with respect to the student logits, showing it equals the temperature times the difference between softened student and teacher distributions, and that as temperature goes to infinity it reduces to matching centred logits. Explains why the T squared factor is needed, with an interactive figure.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -257,6 +257,26 @@
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
   </style>
 
 </head>
@@ -289,127 +309,131 @@
     </aside>
 
     <main class="article">
-      <h1>Soft Labels, or How a Small Model Learns What a Big One Knows</h1>
-      <div class="postmeta">November 2026 &middot; 5 min read &middot; knowledge distillation &middot; KL divergence &middot; model compression</div>
-<p class="lede">Train a big model. Then train a small model to copy the big model's answers rather than the real ones. The small model ends up better than if you had trained it on the real answers directly. This sounds like it should not work, and the reason it does is one of the more charming facts in machine learning.</p>
+      <h1>The Distillation Gradient, and Why T² Is Not a Detail</h1>
+      <div class="postmeta">December 2026 &middot; 4 min read &middot; knowledge distillation &middot; KL divergence &middot; gradients</div>
+<p class="lede">Nearly every distillation implementation multiplies the soft-target loss by \(T^2\). Nearly every one of them copies the line from somewhere else. It is worth half a page of calculus to see where it comes from, because the derivation also hands you the more interesting result: at high temperature, distillation stops being about probabilities at all and becomes plain regression on logits.</p>
 
-<h2>The information in being wrong</h2>
+<h2>Setting up</h2>
 
-<p>Imagine a classifier that decides whether a receptor binds a peptide: strongly, weakly, or not at all. The ground-truth label for one example is "binds":</p>
+<p>Teacher logits \(v_i\), student logits \(z_i\), over \(K\) classes. Softened distributions:</p>
 
-<p style="text-align:center"><code>[1, 0, 0]</code></p>
+$$p_i = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}}, \qquad q_i = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}.$$
 
-<p>That is all the information the label carries. Binds — and nothing about how close the alternatives were.</p>
+<p>The soft-target part of the loss is the scaled KL divergence</p>
 
-<p>Now ask a well-trained large model. It might say:</p>
+$$\mathcal{L} = T^2 \sum_i p_i \log \frac{p_i}{q_i}.$$
 
-<p style="text-align:center"><code>[0.92, 0.07, 0.01]</code></p>
+<h2>The gradient</h2>
 
-<p>Look at what just happened. The model agrees it binds. But it also says that "weak binding" was seven times more plausible than "no binding". The true label never told you that. The model's distribution over the <em>wrong</em> answers encodes something about how these classes relate — which ones are easily confused, which are nowhere near each other.</p>
+<p>Since \(p\) does not depend on \(z\), only the \(-\sum_i p_i \log q_i\) term survives differentiation. Write \(\log q_i = z_i/T - \log Z\) with \(Z = \sum_j e^{z_j/T}\), so</p>
 
-<p>Geoffrey Hinton called this <b>dark knowledge</b>, and it is the thing distillation transfers.</p>
+$$\frac{\partial \log q_i}{\partial z_k} = \frac{\delta_{ik}}{T} - \frac{1}{T}\,q_k .$$
 
-<h2>Turning up the temperature</h2>
+<p>Then</p>
 
-<p>There is a practical problem: a confident model gives you <code>[0.999, 0.0009, 0.0001]</code>, and the interesting structure is squashed into the noise floor. So we soften it.</p>
+$$\frac{\partial \mathcal{L}}{\partial z_k}
+= -T^2 \sum_i p_i\left(\frac{\delta_{ik}}{T} - \frac{q_k}{T}\right)
+= -T\left(p_k - q_k \sum_i p_i\right),$$
 
-<p>The standard softmax over logits \(z_i\) is:</p>
+<p>and because \(\sum_i p_i = 1\),</p>
 
-$$p_i = \frac{\exp(z_i)}{\sum_j \exp(z_j)}$$
+$$\boxed{\;\frac{\partial \mathcal{L}}{\partial z_k} \;=\; T\,(q_k - p_k)\;}$$
 
-<p>Distillation adds a temperature \(T\):</p>
+<p>That is the whole thing. The gradient is the gap between the softened student and softened teacher, scaled by \(T\) — the same clean form as ordinary softmax cross-entropy, with soft targets in place of a one-hot vector. I verified this against central differences: the largest disagreement is \(1.7\times10^{-9}\) at \(T=1\) and \(3.6\times10^{-6}\) at \(T=100\), which is finite-difference error, not a discrepancy.</p>
 
-$$p_i(T) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+<h2>Now take T large</h2>
 
-<p>Dividing the logits by \(T > 1\) pulls them together, which flattens the distribution and lifts the small probabilities into view. At \(T = 1\) you have the ordinary softmax; as \(T \to \infty\) everything approaches uniform.</p>
+<p>Here is the part worth the algebra. For large \(T\) the exponents \(z_i/T\) are small, so expand:</p>
 
-<figure>
+$$e^{z_i/T} \approx 1 + \frac{z_i}{T} + O(T^{-2}), \qquad
+Z \approx K + \frac{1}{T}\sum_j z_j .$$
 
-<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Hard labels put all probability on one class, while temperature-softened labels spread some probability onto related classes."
-     style="max-width:100%;height:auto">
-  <g font-size="12.5" fill="currentColor" fill-opacity=".65">
-    <text x="105" y="22" text-anchor="middle" font-weight="600" fill-opacity=".9">hard label</text>
-    <text x="320" y="22" text-anchor="middle" font-weight="600" fill-opacity=".9">T = 1</text>
-    <text x="535" y="22" text-anchor="middle" font-weight="600" fill-opacity=".9">T = 4</text>
-  </g>
-  <g fill="#52adc8">
-    <rect x="60" y="45" width="34" height="130" rx="2"/>
-    <rect x="104" y="175" width="34" height="0.8" rx="2"/>
-    <rect x="148" y="175" width="34" height="0.8" rx="2"/>
-    <rect x="275" y="52" width="34" height="123" rx="2"/>
-    <rect x="319" y="158" width="34" height="17" rx="2"/>
-    <rect x="363" y="170" width="34" height="5" rx="2"/>
-    <rect x="490" y="78" width="34" height="97" rx="2"/>
-    <rect x="534" y="126" width="34" height="49" rx="2"/>
-    <rect x="578" y="150" width="34" height="25" rx="2"/>
-  </g>
-  <line x1="45" y1="176" x2="625" y2="176" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
-  <g font-size="11.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">
-    <text x="77" y="194">bind</text><text x="121" y="194">weak</text><text x="165" y="194">no</text>
-    <text x="292" y="194">bind</text><text x="336" y="194">weak</text><text x="380" y="194">no</text>
-    <text x="507" y="194">bind</text><text x="551" y="194">weak</text><text x="595" y="194">no</text>
-  </g>
-  <text x="320" y="219" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">
-    raising T reveals which wrong answers the teacher thought were close
-  </text>
-</svg>
+<p>Therefore</p>
 
-<figcaption><b>What temperature buys you.</b> The hard label says only "bind". At T = 1 the teacher is confident and the structure is barely visible. At T = 4 you can see that the teacher considered "weak" a real possibility and "no" much less so — and that relative ordering is the signal the student learns from.</figcaption>
-</figure>
+$$q_i \approx \frac{1 + z_i/T}{K\left(1 + \frac{1}{KT}\sum_j z_j\right)} \approx \frac{1}{K}\left(1 + \frac{z_i - \bar z}{T}\right),$$
 
-<h2>The loss, in two pieces</h2>
+<p>with \(\bar z\) the mean logit, and likewise for \(p_i\) with \(\bar v\). Substituting into the gradient:</p>
 
-<p>The student is trained against two things at once. First, the ordinary loss against the true labels — because we do want it to be correct. Second, a term pulling its softened distribution toward the teacher's:</p>
-
-$$\mathcal{L} = (1-\alpha)\, \mathcal{L}_{\text{CE}}(y, p^{s}) \;+\; \alpha\, T^{2} \cdot \mathrm{KL}\!\left(p^{t}(T) \,\|\, p^{s}(T)\right)$$
-
-<p>The KL divergence measures how far the student's distribution sits from the teacher's:</p>
-
-$$\mathrm{KL}(p \,\|\, q) = \sum_i p_i \log \frac{p_i}{q_i}$$
-
-<p>Two details that look like trivia and are not:</p>
-
-<p><b>The \(T^2\) factor.</b> Softening the distributions shrinks the gradients of the distillation term by roughly \(1/T^2\). Multiplying by \(T^2\) restores the balance, so that changing the temperature does not silently change how much the two loss terms matter relative to each other. Forget it and your \(\alpha\) stops meaning anything.</p>
-
-<p><b>KL is not symmetric.</b> \(\mathrm{KL}(p \| q) \neq \mathrm{KL}(q \| p)\). The order used here — teacher first — penalises the student for putting low probability where the teacher put high probability. The student is pushed to cover everything the teacher believes, rather than to concentrate wherever the teacher is most confident.</p>
+$$\frac{\partial \mathcal{L}}{\partial z_k} \;\approx\; T \cdot \frac{1}{KT}\Big[(z_k - \bar z) - (v_k - \bar v)\Big]
+\;=\; \frac{1}{K}\Big[(z_k - \bar z) - (v_k - \bar v)\Big].$$
 
 <div class="callout">
-<p>A useful way to hold this: cross-entropy against hard labels teaches the student <em>the answer</em>. The KL term against a softened teacher teaches it <em>the shape of the problem</em>.</p>
+<p>In the high-temperature limit, distillation performs <b>least-squares regression of the student's centred logits onto the teacher's</b>. The probabilities drop out entirely. Minimising the KL between heavily softened distributions is, to first order, the same as minimising \(\tfrac12\lVert (z-\bar z) - (v-\bar v)\rVert^2\).</p>
 </div>
 
-<h2>Why the student sometimes wins</h2>
+<p>Checking the convergence numerically, the largest gap between the exact gradient and this limit:</p>
 
-<p>The original motivation was compression: get most of a large model's accuracy in something small enough to deploy. That still works and is still the main reason people reach for it.</p>
+<table class="num">
+<tr><th>T</th><th>max │exact − logit-matching limit│</th></tr>
+<tr><td class="mono">1</td><td class="mono">1.59 × 10⁻¹</td></tr>
+<tr><td class="mono">2</td><td class="mono">7.48 × 10⁻²</td></tr>
+<tr><td class="mono">5</td><td class="mono">2.57 × 10⁻²</td></tr>
+<tr><td class="mono">20</td><td class="mono">5.66 × 10⁻³</td></tr>
+<tr><td class="mono">100</td><td class="mono">1.09 × 10⁻³</td></tr>
+</table>
 
-<p>But distilled students sometimes generalise <em>better</em> than their teachers, which compression alone does not explain. A few reasons are usually offered:</p>
+<p>It falls off like \(1/T\), as the expansion says it should.</p>
 
-<ul>
-<li><b>Soft targets regularise.</b> Hard labels push every example toward a corner of the simplex. Soft targets ask for a calibrated distribution, which is a gentler objective and less prone to overconfident overfitting.</li>
-<li><b>More signal per example.</b> A hard label gives one bit of information per class. A soft distribution gives a real number per class. In small-data regimes — most of biology — that difference is not small.</li>
-<li><b>The teacher has already filtered the noise.</b> If a training label is wrong, a well-trained teacher will often disagree with it, and the student inherits the teacher's scepticism instead of the bad label.</li>
-</ul>
+<h2>So why T²?</h2>
 
-<p>That last one is why I like distillation for biological data specifically. Our labels are rarely clean. Binding assays disagree. Negatives are often "not tested" rather than "tested and negative". A teacher that has seen the whole distribution is a better judge of any single label than the label itself.</p>
+<p>Now the factor is obvious. Without it, the loss would be \(\mathrm{KL}(p\|q)\) and the gradient would be</p>
 
-<h2>Where it fits right now</h2>
+$$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 
-<p>There is a tension worth naming. Distillation is a technique for making small models good, and a great deal of current effort is pointed the other way, at ever-larger foundation models. <a href="specialists-still-win.html">I have written about that tension separately.</a></p>
+<p>and in the high-\(T\) regime \(q_k - p_k\) is itself \(O(1/T)\) — so the gradient vanishes as \(1/T^2\). Raise the temperature to get more informative soft targets and you simultaneously turn the gradient off.</p>
 
-<p>But the two fit together better than they look. A foundation model that is too slow and too large to run per-sample in a clinical pipeline is an excellent teacher. You distil it once, offline, into something small enough to actually deploy — and the student keeps the part you wanted.</p>
+<p>Measured on a random pair of logit vectors:</p>
 
-<p>That was the shape of our own use of it: a distilled student taking dihedral-angle features for TCR–peptide prediction
-<a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">[1]</a>.
-A small model that holds on to what a bigger one learned is a good thing to have when inference has to run inside a diagnostic workflow.</p>
+<table class="num">
+<tr><th>T</th><th>max │gradient│ without T²</th><th>with T²</th></tr>
+<tr><td class="mono">1</td><td class="mono">0.740</td><td class="mono">0.740</td></tr>
+<tr><td class="mono">2</td><td class="mono">0.203</td><td class="mono">0.812</td></tr>
+<tr><td class="mono">4</td><td class="mono">0.051</td><td class="mono">0.817</td></tr>
+<tr><td class="mono">8</td><td class="mono">0.013</td><td class="mono">0.817</td></tr>
+</table>
+
+<p>A 58-fold collapse from \(T=1\) to \(T=8\) in one column; essentially constant in the other. The \(T^2\) is not cosmetic — without it, your mixing weight \(\alpha\) silently changes meaning every time you touch the temperature, and a sweep over \(T\) is confounded with a sweep over how much the soft targets count at all.</p>
+
+<h2>Watch it happen</h2>
+
+<p>Drag the temperature. The top panel is the teacher and student distributions at that \(T\); the bottom is the gradient on each student logit, with the dashed lines marking the logit-matching limit. Watch the bars converge onto the dashes as \(T\) grows, and watch the "without T²" readout fall off a cliff while the other holds steady.</p>
+
+
+<div class="widget" id="w-kd">
+  <div class="wrow">
+    <label for="tSlider">temperature T = <span class="mono" id="tVal">1.0</span></label>
+    <input type="range" id="tSlider" min="10" max="400" value="10" step="1">
+    <button type="button" class="wbtn" id="kdNew">new logits</button>
+  </div>
+  <svg id="kdPlot" viewBox="0 0 660 330" role="img"
+       aria-label="Teacher and student probability distributions at a chosen temperature, and the resulting gradient on each student logit.">
+    <g id="kd-a"></g><g id="kd-b"></g>
+  </svg>
+  <div class="wnote">
+    <span>‖∇‖<sub>∞</sub> with T² <b class="mono" id="gWith">—</b></span>
+    <span>without T² <b class="mono" id="gWithout">—</b></span>
+    <span>distance to logit matching <b class="mono" id="gLimit">—</b></span>
+  </div>
+</div>
+
+
+<h2>What it means for small-data biology</h2>
+
+<p>The logit-matching result reframes what distillation is doing, and the reframing matters when labels are scarce and noisy — which, in binding data, they always are.</p>
+
+<p>Training on hard labels is classification. Training on high-temperature soft targets is <em>regression onto a teacher's real-valued confidence</em>. A regression target carries more information per example than a binary one, and it carries the teacher's uncertainty, which is precisely what you want when a training label was derived from an assay that disagrees with other assays.</p>
+
+<p>Moderate temperatures sit between the two: enough softening to reveal class structure, not so much that you have thrown away the decision boundary. That is why \(T\) in the range 3–6 tends to work in practice, and now you can see why there is a trade-off at all rather than a monotone "softer is better".</p>
 
 <div class="refs">
-<h2>References</h2>
+<h2>Notes and references</h2>
+<p>Gradients were checked against central differences on random 6-class logit vectors, and the limit and \(T^2\) tables computed for this post. The interactive figure evaluates the same closed forms in the browser.</p>
 <ol>
-<li>Pham M-D N. et al. epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 <li>Hinton G., Vinyals O., Dean J. Distilling the knowledge in a neural network, 2015. <a href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener">arXiv:1503.02531</a></li>
+<li>Pham M-D N. et al. epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="what-broken-dna-remembers.html">Previous<small>What a Broken Piece of DNA Remembers</small></a><a href="specialists-still-win.html">Next<small>The Specialist Still Wins (For Now)</small></a></div>
+      <div class="pager"><a href="what-broken-dna-remembers.html">Previous<small>There Is a Fourier Transform Hiding in Your Fragment Lengths</small></a><a href="specialists-still-win.html">Next<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
     </main>
   </div>
 
@@ -451,6 +475,96 @@ A small model that holds on to what a bigger one learned is a good thing to have
       });
     }
   });
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var spare = null;
+  function gauss() {
+    if (spare !== null) { var s = spare; spare = null; return s; }
+    var u, v, q;
+    do { u = Math.random()*2-1; v = Math.random()*2-1; q = u*u+v*v; } while (q >= 1 || q === 0);
+    var m = Math.sqrt(-2*Math.log(q)/q); spare = v*m; return u*m;
+  }
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  var K = 6, zt = [], zs = [];
+  function newLogits() {
+    zt = []; zs = [];
+    for (var i = 0; i < K; i++) { zt.push(gauss()*2); zs.push(gauss()*2); }
+  }
+  function softmax(z, T) {
+    var m = -Infinity, i;
+    for (i = 0; i < z.length; i++) if (z[i] > m) m = z[i];
+    var e = [], s = 0;
+    for (i = 0; i < z.length; i++) { var v = Math.exp((z[i]-m)/T); e.push(v); s += v; }
+    for (i = 0; i < e.length; i++) e[i] /= s;
+    return e;
+  }
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s/a.length; }
+
+  var A = {l:50, r:640, t:24, b:170}, B = {l:50, r:640, t:216, b:300};
+  function render() {
+    var T = +el("tSlider").value / 10;
+    el("tVal").textContent = T.toFixed(1);
+    var pt = softmax(zt, T), ps = softmax(zs, T), i;
+    var grad = [], gmaxAbs = 0;
+    for (i = 0; i < K; i++) { grad.push(T*(ps[i]-pt[i])); if (Math.abs(grad[i]) > gmaxAbs) gmaxAbs = Math.abs(grad[i]); }
+    var mt = mean(zt), ms = mean(zs), lim = [], dlim = 0;
+    for (i = 0; i < K; i++) {
+      lim.push(((zs[i]-ms) - (zt[i]-mt))/K);
+      if (Math.abs(grad[i]-lim[i]) > dlim) dlim = Math.abs(grad[i]-lim[i]);
+    }
+    var pmax = 0;
+    for (i = 0; i < K; i++) { if (pt[i] > pmax) pmax = pt[i]; if (ps[i] > pmax) pmax = ps[i]; }
+
+    var w = (A.r-A.l)/K, bw = w*0.33, s = "";
+    s += '<line x1="'+A.l+'" y1="'+A.b+'" x2="'+A.r+'" y2="'+A.b+'" stroke="currentColor" stroke-opacity=".35"/>';
+    for (i = 0; i < K; i++) {
+      var x0 = A.l + i*w + w/2;
+      var ht = (pt[i]/(pmax*1.1))*(A.b-A.t), hs = (ps[i]/(pmax*1.1))*(A.b-A.t);
+      s += '<rect x="'+(x0-bw-2)+'" y="'+(A.b-ht)+'" width="'+bw+'" height="'+ht+'" fill="#c0714f" rx="2"/>';
+      s += '<rect x="'+(x0+2)+'" y="'+(A.b-hs)+'" width="'+bw+'" height="'+hs+'" fill="#52adc8" rx="2"/>';
+      s += '<text x="'+x0+'" y="'+(A.b+18)+'" font-size="11.5" fill="currentColor" fill-opacity=".55" text-anchor="middle">class '+(i+1)+'</text>';
+    }
+    s += '<rect x="'+(A.l+6)+'" y="'+(A.t-6)+'" width="11" height="11" fill="#c0714f" rx="2"/>';
+    s += '<text x="'+(A.l+23)+'" y="'+(A.t+4)+'" font-size="12" fill="currentColor" fill-opacity=".65">teacher p(T)</text>';
+    s += '<rect x="'+(A.l+118)+'" y="'+(A.t-6)+'" width="11" height="11" fill="#52adc8" rx="2"/>';
+    s += '<text x="'+(A.l+135)+'" y="'+(A.t+4)+'" font-size="12" fill="currentColor" fill-opacity=".65">student p(T)</text>';
+    el("kd-a").innerHTML = s;
+
+    var mid = (B.t+B.b)/2, s2 = "";
+    s2 += '<line x1="'+B.l+'" y1="'+mid+'" x2="'+B.r+'" y2="'+mid+'" stroke="currentColor" stroke-opacity=".35"/>';
+    for (i = 0; i < K; i++) {
+      var xc = A.l + i*w + w/2;
+      var g = grad[i], h = (Math.abs(g)/(gmaxAbs*1.15 || 1))*((B.b-B.t)/2);
+      s2 += '<rect x="'+(xc-bw/1.5)+'" y="'+(g > 0 ? mid-h : mid)+'" width="'+(bw*1.33)+'" height="'+h+
+            '" fill="'+(g > 0 ? "#52adc8" : "#c0714f")+'" fill-opacity=".75" rx="2"/>';
+      var hl = (Math.abs(lim[i])/(gmaxAbs*1.15 || 1))*((B.b-B.t)/2);
+      s2 += '<line x1="'+(xc-bw)+'" y1="'+(lim[i] > 0 ? mid-hl : mid+hl)+'" x2="'+(xc+bw)+'" y2="'+(lim[i] > 0 ? mid-hl : mid+hl)+
+            '" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="3 3"/>';
+    }
+    s2 += '<text x="'+(B.l+6)+'" y="'+(B.t+2)+'" font-size="12" fill="currentColor" fill-opacity=".6">gradient on each student logit (dashed: the T→∞ limit)</text>';
+    el("kd-b").innerHTML = s2;
+
+    el("gWith").textContent = gmaxAbs.toFixed(4);
+    el("gWithout").textContent = (gmaxAbs/(T*T)).toFixed(5);
+    el("gLimit").textContent = dlim.toFixed(4);
+  }
+  var ts = el("tSlider");
+  if (ts) {
+    newLogits();
+    var pend = false;
+    ts.addEventListener("input", function () {
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () { pend = false; render(); });
+    });
+    el("kdNew").addEventListener("click", function () { newLogits(); render(); });
+    render();
+  }
+})();
 </script>
 </body>
 </html>

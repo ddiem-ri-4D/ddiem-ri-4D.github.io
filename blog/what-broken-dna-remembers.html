@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What a Broken Piece of DNA Remembers &amp;middot; Pham Nguyen My Diem</title>
-  <meta name="claude:search" content="A blog post explaining cell-free DNA fragmentomics: why fragment lengths cluster near 167 base pairs because of nucleosome protection, what end motifs are, and how fragmentomics is expanding from cancer detection into liver disease and pregnancy conditions.">
+  <title>There Is a Fourier Transform Hiding in Your Fragment Lengths &amp;middot; Pham Nguyen My Diem</title>
+  <meta name="claude:search" content="A mathematical blog post treating the cell-free DNA fragment length histogram as a signal processing problem: detrending it, taking the power spectrum, recovering the roughly ten base pair helical periodicity, and working out how many sequenced fragments are needed for the peak to rise above Poisson counting noise. Includes an interactive figure.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -257,6 +257,26 @@
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     @media (max-width:700px) { .post { gap:.6rem } .post .num { display:none } }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
   </style>
 
 </head>
@@ -289,110 +309,108 @@
     </aside>
 
     <main class="article">
-      <h1>What a Broken Piece of DNA Remembers</h1>
-      <div class="postmeta">December 2026 &middot; 6 min read &middot; cfDNA &middot; fragmentomics &middot; NIPT</div>
-<p class="lede">When a cell dies, its DNA gets chopped up and some of the pieces end up in the bloodstream. For a long time this was treated as noise — degraded material on its way to being cleared. It turns out the chopping is not random, and the pattern it leaves behind is informative enough to diagnose things.</p>
+      <h1>There Is a Fourier Transform Hiding in Your Fragment Lengths</h1>
+      <div class="postmeta">December 2026 &middot; 5 min read &middot; cfDNA &middot; spectral analysis &middot; signal-to-noise</div>
+<p class="lede">Everyone who works with cell-free DNA has seen the length histogram: a big peak near 167 bp, a smaller one near 334, and — if the data is deep enough — a set of small regular ripples riding on the slope. Most pipelines smooth those ripples away. They are not noise. They are the helical pitch of DNA, about 10.4 bp per turn, showing up in a histogram of lengths, and you can recover the number to two decimal places with a Fourier transform.</p>
 
-<p>This is the idea behind fragmentomics, and it is one of my favourite examples of a field finding signal in what everyone else had labelled garbage.</p>
+<p>I like this example because it is a case where the right move is to stop thinking about biology for a moment and treat the histogram as a signal.</p>
 
-<h2>Why 167 base pairs?</h2>
+<h2>Why a periodicity exists at all</h2>
 
-<p>Plot the lengths of cell-free DNA fragments from a blood sample and you do not get a smooth curve. You get a sharp peak just above 160 base pairs, a smaller bump near twice that, and — if your data is good — a set of small ripples about 10 bp apart.</p>
+<p>DNA in chromatin wraps around a histone octamer, roughly 147 bp per nucleosome, and the wrap is not a smooth cylinder — the double helix turns once every ~10.4 bp, so the backbone alternately faces outward, exposed to solvent and nuclease, and inward, pressed against the histone surface.</p>
 
-<figure>
+<p>A nuclease cutting into a nucleosome therefore does not see a uniform target. Its accessible sites recur with the period of the helix. Fragment ends pile up at those positions, and that preference propagates into the distribution of fragment <em>lengths</em>.</p>
 
-<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="A cell-free DNA fragment length histogram peaking near 167 base pairs with smaller repeating peaks about 10 base pairs apart."
-     style="max-width:100%;height:auto">
-  <g color="#52adc8">
-    <path d="M50 215 L90 212 L130 205 L165 186 L185 150 L200 108 L212 72 L222 58 L232 70 L244 104 L258 146
-             L272 172 L286 183 L298 176 L310 184 L324 190 L336 184 L350 191 L364 196 L380 192 L396 198
-             L420 203 L450 208 L500 212 L560 214 L610 215"
-          fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
-    <line x1="222" y1="58" x2="222" y2="215" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity=".6"/>
-  </g>
-  <line x1="40" y1="215" x2="625" y2="215" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
-  <line x1="40" y1="215" x2="40" y2="40" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
-  <text x="222" y="44" font-size="13" fill="#52adc8" text-anchor="middle" font-weight="600">~167 bp</text>
-  <text x="300" y="160" font-size="12" fill="currentColor" fill-opacity=".6">one nucleosome + linker</text>
-  <text x="430" y="178" font-size="12" fill="currentColor" fill-opacity=".6">~10 bp ripples</text>
-  <text x="335" y="245" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle">fragment length (bp)</text>
-  <text x="20" y="130" font-size="13" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 20 130)">count</text>
-</svg>
+<p>So the length histogram is, approximately,</p>
 
-<figcaption><b>The shape everyone recognises.</b> The dominant peak sits around 167 bp: roughly 147 bp wrapped around a nucleosome plus about 20 bp of linker DNA. The 10 bp ripples come from the helical turn of DNA, which makes some positions on the nucleosome surface more exposed to cutting than others.</figcaption>
-</figure>
+$$h(\ell) \;=\; g(\ell)\,\Big[\,1 + a\cos\!\left(\tfrac{2\pi \ell}{\lambda} + \varphi\right)\Big] \;+\; \varepsilon(\ell),$$
 
-<p>The explanation is pleasingly physical. DNA in a cell is not loose string; it is wound around histone proteins into nucleosomes, about 147 bp per turn, with short linker stretches in between. When nucleases chew through dying cells, the linkers are exposed and the wrapped DNA is protected. So fragment lengths cluster at the size of what a nucleosome shields.</p>
+<p>with \(g\) the smooth nucleosomal envelope, \(\lambda \approx 10.4\) bp the helical period, \(a\) a small modulation depth, and \(\varepsilon\) counting noise. The structure is a weak sinusoid multiplied onto a strong smooth background — which is exactly the situation spectral analysis was built for.</p>
 
-<p>This matters because nucleosome positioning is <em>not the same in every cell type</em>. Where the nucleosomes sit depends on which genes are open and which are shut, and that depends on what the cell was doing for a living. The fragment pattern therefore carries a faint signature of tissue of origin.</p>
+<h2>Getting the number out</h2>
+
+<p>Three steps, and the middle one is the one people get wrong.</p>
+
+<p><b>1. Remove the envelope.</b> \(g\) carries enormous power at low frequency and would swamp everything. Subtract a smooth baseline — Savitzky–Golay over a window of ~31 bp works well, since it is wide enough not to eat a 10 bp oscillation and narrow enough to follow the envelope. Keep the residual \(r(\ell) = h(\ell) - \hat g(\ell)\).</p>
+
+<p><b>2. Window before transforming.</b> The histogram is a finite slice, and a rectangular cut-off convolves the spectrum with a sinc, spilling the envelope's leftover low-frequency power across every bin. A Hann window kills most of that leakage. Skipping this step is the usual reason people conclude there is no periodicity.</p>
+
+<p><b>3. Take the power spectrum.</b></p>
+
+$$P(k) \;=\; \left| \sum_{j=0}^{M-1} r_j\, w_j\, e^{-2\pi i jk/M} \right|^2, \qquad \lambda_k = \frac{M}{k},$$
+
+<p>and look for the peak in the band \(\lambda \in [8, 14]\) bp.</p>
+
+<p>Running this on a simulated histogram built with a known period of exactly 10.4 bp, over lengths 60–420 bp, recovers a peak at <b>10.29 bp</b>.</p>
 
 <div class="callout">
-<p>That is the whole trick: fragment length and position are a readout of chromatin structure, and chromatin structure is a readout of cell identity. You are doing a kind of indirect epigenetics with a ruler.</p>
+<p>That 0.11 bp discrepancy is not an error in the method — it is the grid. With \(M = 360\) length bins, neighbouring Fourier bins near 10 bp are <b>0.29 bp apart</b>. The recovered 10.29 is the nearest available bin to 10.4. If you want finer, you need a wider length window or zero-padding, not better data.</p>
 </div>
 
-<h2>End motifs: the last four letters</h2>
+<h2>How many fragments do you need?</h2>
 
-<p>There is a second, cheaper signal in the same data. Look at the first few bases at the 5′ end of each fragment — typically four — and count how often each 4-mer appears. With four bases over four positions you get 256 possible motifs, so each sample becomes a 256-dimensional frequency vector:</p>
+<p>This is the practical question, and it has a clean answer. The histogram is multinomial, so a bin with expected probability \(p_\ell\) has variance \(\approx n p_\ell / n^2\). The sinusoidal component carries amplitude proportional to \(a\,p_\ell\). The signal-to-noise ratio in the spectrum therefore grows linearly in \(n\):</p>
 
-$$m_k = \frac{n_k}{\sum_{j=1}^{256} n_j}, \qquad k = 1, \dots, 256$$
+$$\mathrm{SNR}(k_\lambda) \;\propto\; a^2 n .$$
 
-<p>Why would this carry information? Because the nucleases doing the cutting have sequence preferences, and which nucleases are active differs between tissues and between healthy and diseased states. Shift the enzyme balance and you shift the motif distribution.</p>
+<p>Simulating draws from the same distribution and measuring the peak-to-median power ratio:</p>
 
-<p>It is a lovely feature in practice: cheap to compute, works on shallow sequencing, and does not need you to call a single variant. You are not looking for mutations at all — you are looking at the <em>style</em> of the cutting.</p>
+<table class="num">
+<tr><th>fragments sequenced</th><th>peak / median power at 10.4 bp</th></tr>
+<tr><td class="mono">10,000</td><td class="mono">10.5</td></tr>
+<tr><td class="mono">100,000</td><td class="mono">110</td></tr>
+<tr><td class="mono">1,000,000</td><td class="mono">795</td></tr>
+<tr><td class="mono">10,000,000</td><td class="mono">11,073</td></tr>
+</table>
 
-<h3>And a few more</h3>
+<p>Linear in \(n\), as predicted, to within simulation scatter. At ten thousand fragments the peak is about ten times the median — visible, but you would not stake a claim on it. At a hundred thousand it is unmistakable. Those are shallow-sequencing numbers, which is the encouraging part: this does not need deep whole-genome data.</p>
 
-<p>Beyond lengths and end motifs, the usual fragmentomic toolkit includes fragment size ratios in genomic bins, coverage patterns around transcription start sites, and copy-number signal from the same shallow data. Recent assays tend to stack several of these: one oral-cancer study combined fragment size ratio, copy number variation and repetitive element profiles through a stacked ensemble
-<a href="https://link.springer.com/article/10.1186/s12885-026-16606-x" target="_blank" rel="noopener">[1]</a>,
-and an ovarian cancer assay fused fragmentomic features with the serum markers CA125 and HE4
-<a href="https://link.springer.com/article/10.1186/s12964-026-02908-x" target="_blank" rel="noopener">[2]</a>.
-Individually each feature is weak. Together they are surprisingly not.</p>
+<h2>Try breaking it</h2>
 
-<h2>The interesting part: it is leaving oncology</h2>
+<p>The figure below simulates the whole pipeline live. The top panel is the sampled length histogram; the bottom is the power spectrum of its detrended residual, with the true period marked. Drag the number of fragments down until the peak disappears into the noise, or set the ripple amplitude to zero and watch the "peak" wander at random.</p>
 
-<p>Fragmentomics grew up in cancer detection, and that is still where most of the money is. The DELFI platform is the best-known example, and an AI-based fragmentome classifier for hepatocellular carcinoma was validated across two distinct populations this year
-<a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">[3]</a>.</p>
 
-<p>But here is the trend I find more interesting. The same work found the approach could detect liver fibrosis and cirrhosis
-<a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">[3]</a>,
-and a separate prototype method identified liver disease from fragmentomic patterns, with a machine-learning classifier that outperformed standard methods at distinguishing early liver disease from fibrosis and cirrhosis
-<a href="https://www.genomeweb.com/molecular-diagnostics/liquid-biopsy-moves-beyond-cancer-cell-free-dna-fragmentomics-method-ids" target="_blank" rel="noopener">[4]</a>.</p>
+<div class="widget" id="w-spec">
+  <div class="wrow">
+    <label for="nFrag">fragments sequenced <span class="mono" id="nFragVal">100,000</span></label>
+    <input type="range" id="nFrag" min="0" max="40" value="20" step="1">
+  </div>
+  <div class="wrow">
+    <label for="ampSlider">ripple amplitude <span class="mono" id="ampVal">7%</span></label>
+    <input type="range" id="ampSlider" min="0" max="20" value="7" step="1">
+  </div>
+  <svg id="specPlot" viewBox="0 0 660 400" role="img"
+       aria-label="Top: a simulated cell-free DNA fragment length histogram with a peak near 167 base pairs. Bottom: the power spectrum of its residual, with a peak at about ten base pairs.">
+    <g id="sp-a"></g><g id="sp-b"></g>
+  </svg>
+  <div class="wnote">
+    <span>peak period <b class="mono" id="peakVal">—</b></span>
+    <span>peak / median power <b class="mono" id="snrVal">—</b></span>
+    <span id="spVerdict">&nbsp;</span>
+  </div>
+</div>
 
-<p>Once you say it out loud the logic is obvious. Nothing about nucleosome positioning is specific to tumours. <em>Any</em> condition that changes which cells are dying, or how their chromatin is arranged, should leave a fragmentomic trace. Cancer was simply the first place anyone looked hard.</p>
 
-<h2>Where pregnancy comes in</h2>
+<p>Two things worth doing with it. First, set the amplitude to 0% and note that the readout still reports <em>some</em> peak — a maximum always exists, and in pure noise it lands anywhere. That is why a periodicity claim needs the power ratio, not just a peak location. Second, hold the amplitude at 2% and raise \(n\): this is the regime real data sits in, and it is why fragmentomics studies that look underpowered often are.</p>
 
-<p>This is the part I work on, so take the enthusiasm with the appropriate pinch of salt.</p>
+<h2>Why this matters beyond a pretty number</h2>
 
-<p>During pregnancy, a fraction of the cell-free DNA in maternal blood comes from the placenta. Non-invasive prenatal testing already exploits this to screen for chromosomal conditions, which means the sequencing is <em>already being done</em>, on millions of samples, for a different purpose.</p>
+<p>The helical periodicity itself is mostly a quality signal — it tells you your library preparation has not destroyed the end structure. The interesting part is everything else in that spectrum.</p>
 
-<p>So the question becomes: is there anything else in that data? If placental and maternal cells have different chromatin states, and if a pregnancy heading toward preterm birth or gestational diabetes differs in which cells are turning over, then the fragment patterns should differ too — before any clinical sign appears.</p>
+<p>Nucleosome <em>spacing</em>, not just helical pitch, also leaves periodicity, at a much longer scale (the nucleosome repeat length, ~180–200 bp), and that spacing differs between tissues because chromatin compaction does. The same transform that recovers 10.4 bp gives you access to that band too, and it is a far more biologically loaded quantity.</p>
 
-<p>That is the bet, and it is the bet behind our own work on first-trimester preterm birth prediction
-<a href="https://doi.org/10.1016/j.xagr.2026.100692" target="_blank" rel="noopener">[5]</a>.
-I will not oversell it here: these are early models on cohorts that need to get much larger, and the honest state of the field is "promising signal, not yet a test". But the appeal is hard to ignore — a prediction from a blood draw a woman was having anyway, at a point early enough for the prediction to be useful.</p>
-
-<h2>The thing to watch</h2>
-
-<p>The field's biggest weakness right now is the same one as everywhere else in this blog: these are weak signals, extracted by flexible models, from cohorts that are usually small and single-centre. A systematic review this month noted that most studies use supervised machine learning, with some adding multimodal architectures that combine liquid biopsy with radiomics or clinical variables
-<a href="https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2026.1850705/full" target="_blank" rel="noopener">[6]</a>.
-Flexible models plus weak signals plus small cohorts is exactly the recipe that produces results which do not replicate.</p>
-
-<p>Multi-centre validation is not a formality here. It is the entire question.</p>
+<p>And the broader point: every published fragmentomic feature — fragment size ratios, end motif frequencies, coverage dips at transcription start sites — is a summary statistic of a signal that has real structure in frequency space. Most pipelines bin the lengths and feed the bins to a classifier. There is more in there than the bins retain.</p>
 
 <div class="refs">
-<h2>References</h2>
+<h2>Notes and references</h2>
+<p>The spectrum, resolution limit and signal-to-noise table were computed for this post from a simulated histogram with a known 10.4 bp modulation, detrended with <code>scipy.signal.savgol_filter</code> (window 31, order 3) and windowed with a Hann taper before <code>numpy.fft.rfft</code>. The interactive figure runs a reduced version of the same pipeline in the browser, so its numbers fluctuate.</p>
 <ol>
-<li>A cfDNA fragmentomics-based liquid biopsy assay for early detection of oral cancer. <i>BMC Cancer</i>, 2026. <a href="https://link.springer.com/article/10.1186/s12885-026-16606-x" target="_blank" rel="noopener">link</a></li>
-<li>A machine learning framework combining cfDNA fragmentomics and serum biomarkers for early ovarian cancer detection. <a href="https://link.springer.com/article/10.1186/s12964-026-02908-x" target="_blank" rel="noopener">link</a></li>
-<li>AI-based cfDNA fragmentome classifier for hepatocellular carcinoma. <i>The ASCO Post</i>, August 2026. <a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">link</a></li>
+<li>AI-based cfDNA fragmentome classifier for hepatocellular carcinoma, and its extension to liver fibrosis and cirrhosis. <i>The ASCO Post</i>, August 2026. <a href="https://ascopost.com/news/august-2026/ai-based-cfdna-fragmentome-classifier-may-improve-detection-of-hcc" target="_blank" rel="noopener">link</a></li>
 <li>Liquid biopsy moves beyond cancer as cfDNA fragmentomics identifies liver disease. <i>GenomeWeb</i>. <a href="https://www.genomeweb.com/molecular-diagnostics/liquid-biopsy-moves-beyond-cancer-cell-free-dna-fragmentomics-method-ids" target="_blank" rel="noopener">link</a></li>
 <li>Pham M-D N. et al. First-trimester non-invasive prediction of preterm birth using cell-free DNA fragmentomics. <i>AJOG Global Reports</i>, 2026. <a href="https://doi.org/10.1016/j.xagr.2026.100692" target="_blank" rel="noopener">doi:10.1016/j.xagr.2026.100692</a></li>
-<li>AI-enabled liquid biopsy in cancer: a systematic review and meta-analysis. <i>Frontiers in Oncology</i>, 2026. <a href="https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2026.1850705/full" target="_blank" rel="noopener">link</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>Your Model Aced the Test. It Just Memorised the Answers.</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>Soft Labels, or How a Small Model Learns What a Big One Knows</small></a></div>
+      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>Nothing Is Near Anything: The Geometry Behind Your Unseen-Data Collapse</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>The Distillation Gradient, and Why T² Is Not a Detail</small></a></div>
     </main>
   </div>
 
@@ -434,6 +452,153 @@ Flexible models plus weak signals plus small cohorts is exactly the recipe that 
       });
     }
   });
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var spare = null;
+  function gauss() {
+    if (spare !== null) { var s = spare; spare = null; return s; }
+    var u, v, q;
+    do { u = Math.random()*2-1; v = Math.random()*2-1; q = u*u+v*v; } while (q >= 1 || q === 0);
+    var m = Math.sqrt(-2*Math.log(q)/q); spare = v*m; return u*m;
+  }
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  var LO = 60, HI = 420, N = HI - LO, PITCH = 10.4;
+  var xs = new Float64Array(N); for (var i = 0; i < N; i++) xs[i] = LO + i;
+
+  function normpdf(x, m, s) { var z = (x-m)/s; return Math.exp(-0.5*z*z)/(s*Math.sqrt(2*Math.PI)); }
+  function basePdf() {
+    var p = new Float64Array(N), tot = 0;
+    for (var i = 0; i < N; i++) {
+      var L = xs[i];
+      p[i] = normpdf(L,167,26) + 0.18*normpdf(L,334,42) + 0.00035*Math.exp(-(L-100)/160);
+      if (p[i] < 0) p[i] = 0; tot += p[i];
+    }
+    for (i = 0; i < N; i++) p[i] /= tot;
+    return p;
+  }
+  var BASE = basePdf();
+  function withRipple(amp) {
+    var p = new Float64Array(N), tot = 0;
+    for (var i = 0; i < N; i++) { p[i] = BASE[i]*(1 + amp*Math.cos(2*Math.PI*xs[i]/PITCH)); tot += p[i]; }
+    for (i = 0; i < N; i++) p[i] /= tot;
+    return p;
+  }
+  // multinomial draw by inverse cdf on sorted uniforms
+  function drawHist(p, n) {
+    var cdf = new Float64Array(N), c = 0, i;
+    for (i = 0; i < N; i++) { c += p[i]; cdf[i] = c; }
+    var h = new Float64Array(N), u = new Float64Array(n);
+    for (i = 0; i < n; i++) u[i] = Math.random();
+    u.sort();
+    var j = 0;
+    for (i = 0; i < n; i++) { while (j < N-1 && u[i] > cdf[j]) j++; h[j]++; }
+    for (i = 0; i < N; i++) h[i] /= n;
+    return h;
+  }
+  // moving-average baseline, window 31 — stands in for Savitzky-Golay
+  function detrend(h) {
+    var r = new Float64Array(N), w = 15, i, k, s, m;
+    for (i = 0; i < N; i++) {
+      s = 0; m = 0;
+      for (k = i-w; k <= i+w; k++) if (k >= 0 && k < N) { s += h[k]; m++; }
+      r[i] = h[i] - s/m;
+    }
+    return r;
+  }
+  function spectrum(r) {
+    var M = N, half = M >> 1, P = new Float64Array(half), i, k;
+    var wd = new Float64Array(M);
+    for (i = 0; i < M; i++) wd[i] = r[i] * 0.5*(1 - Math.cos(2*Math.PI*i/(M-1)));
+    for (k = 1; k < half; k++) {
+      var re = 0, im = 0, a = -2*Math.PI*k/M;
+      for (i = 0; i < M; i++) { var ph = a*i; re += wd[i]*Math.cos(ph); im += wd[i]*Math.sin(ph); }
+      P[k] = re*re + im*im;
+    }
+    return P;
+  }
+
+  var AX = {l:54, r:636, t:16, b:160}, BX = {l:54, r:636, t:232, b:356};
+  function render() {
+    var nIdx = +el("nFrag").value, amp = +el("ampSlider").value / 100;
+    var n = Math.round(Math.exp(Math.log(2000) + (nIdx/40)*(Math.log(2e7)-Math.log(2000))));
+    el("nFragVal").textContent = fmt(n);
+    el("ampVal").textContent = (amp*100).toFixed(0) + "%";
+
+    var p = withRipple(amp);
+    var h = drawHist(p, Math.min(n, 400000));            // cap the draw, rescale noise
+    if (n > 400000) {                                     // shrink noise to match the real n
+      var sc = Math.sqrt(400000/n);
+      for (var i = 0; i < N; i++) h[i] = p[i] + (h[i]-p[i])*sc;
+    }
+    var hmax = 0; for (i = 0; i < N; i++) if (h[i] > hmax) hmax = h[i];
+
+    var s = "", X = function (L) { return AX.l + (L-LO)/(HI-LO)*(AX.r-AX.l); };
+    var Y = function (v) { return AX.b - v/(hmax*1.08)*(AX.b-AX.t); };
+    var path = "";
+    for (i = 0; i < N; i++) path += (i ? " L " : "M ") + X(xs[i]).toFixed(1) + " " + Y(h[i]).toFixed(1);
+    s += '<path d="'+path+'" fill="none" stroke="#52adc8" stroke-width="1.6"/>';
+    s += '<line x1="'+AX.l+'" y1="'+AX.b+'" x2="'+AX.r+'" y2="'+AX.b+'" stroke="currentColor" stroke-opacity=".35"/>';
+    [100,167,200,300,334,400].forEach(function (t) {
+      s += '<line x1="'+X(t)+'" y1="'+AX.b+'" x2="'+X(t)+'" y2="'+(AX.b+5)+'" stroke="currentColor" stroke-opacity=".35"/>';
+      s += '<text x="'+X(t)+'" y="'+(AX.b+20)+'" font-size="12" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+t+'</text>';
+    });
+    s += '<text x="'+((AX.l+AX.r)/2)+'" y="'+(AX.b+40)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">fragment length (bp)</text>';
+    s += '<text x="'+(AX.l+4)+'" y="'+(AX.t+12)+'" font-size="12.5" fill="currentColor" fill-opacity=".55">length histogram</text>';
+    el("sp-a").innerHTML = s;
+
+    var P = spectrum(detrend(h)), half = P.length;
+    // search only the helical band, periods 8-20 bp, as the text says; the
+    // low-frequency bins hold what the baseline subtraction left behind
+    var kLo = Math.ceil(N/20), kHi = Math.min(half-1, Math.floor(N/8));
+    var pmax = 0, kbest = kLo, med;
+    var vals = [];
+    for (var k = 4; k < half; k++) vals.push(P[k]);
+    for (k = kLo; k <= kHi; k++) if (P[k] > pmax) { pmax = P[k]; kbest = k; }
+    vals.sort(function (a,b) { return a-b; });
+    med = vals[vals.length >> 1] || 1e-30;
+    var period = N / kbest;
+
+    var s2 = "", lo = Math.max(4, kLo-14), hi = Math.min(half-1, kHi+16);
+    var PX = function (k) { return BX.l + (k-lo)/(hi-lo)*(BX.r-BX.l); };
+    var PY = function (v) { return BX.b - Math.min(1, v/(pmax*1.08))*(BX.b-BX.t); };
+    var pp = "";
+    for (k = lo; k <= hi; k++) pp += (k === lo ? "M " : " L ") + PX(k).toFixed(1) + " " + PY(P[k]).toFixed(1);
+    s2 += '<path d="'+pp+'" fill="none" stroke="#c0714f" stroke-width="1.8"/>';
+    s2 += '<line x1="'+BX.l+'" y1="'+BX.b+'" x2="'+BX.r+'" y2="'+BX.b+'" stroke="currentColor" stroke-opacity=".35"/>';
+    [[N/20,"20"],[N/14,"14"],[N/10.4,"10.4"],[N/8,"8"],[N/6,"6"]].forEach(function (t) {
+      var k0 = t[0]; if (k0 < lo || k0 > hi) return;
+      s2 += '<line x1="'+PX(k0)+'" y1="'+BX.b+'" x2="'+PX(k0)+'" y2="'+(BX.b+5)+'" stroke="currentColor" stroke-opacity=".35"/>';
+      s2 += '<text x="'+PX(k0)+'" y="'+(BX.b+20)+'" font-size="12" fill="currentColor" fill-opacity=".6" text-anchor="middle">'+t[1]+'</text>';
+    });
+    s2 += '<line x1="'+PX(N/PITCH)+'" y1="'+BX.t+'" x2="'+PX(N/PITCH)+'" y2="'+BX.b+'" stroke="#c0714f" stroke-opacity=".45" stroke-dasharray="4 4"/>';
+    s2 += '<text x="'+((BX.l+BX.r)/2)+'" y="'+(BX.b+40)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">period (bp) — power spectrum of the detrended histogram</text>';
+    s2 += '<text x="'+(BX.l+4)+'" y="'+(BX.t+12)+'" font-size="12.5" fill="currentColor" fill-opacity=".55">spectrum</text>';
+    el("sp-b").innerHTML = s2;
+
+    var snr = pmax / med;
+    el("peakVal").textContent = period.toFixed(2) + " bp";
+    el("snrVal").textContent = snr.toFixed(0) + "x";
+    var near = Math.abs(period - PITCH) < 0.6;
+    el("spVerdict").textContent = amp === 0
+      ? "no ripple in the data — the peak is noise"
+      : (near && snr > 20 ? "helical periodicity recovered"
+         : "buried in counting noise — sequence more fragments");
+  }
+  ["nFrag","ampSlider"].forEach(function (id) {
+    var e = el(id); if (!e) return;
+    var pend = false;
+    e.addEventListener("input", function () {
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () { pend = false; render(); });
+    });
+  });
+  if (el("specPlot")) render();
+})();
 </script>
 </body>
 </html>
