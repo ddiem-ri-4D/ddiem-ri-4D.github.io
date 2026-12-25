@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You &amp;middot; Pham Nguyen My Diem</title>
-  <meta name="claude:search" content="A blog post showing that ROC-AUC equals the Mann-Whitney U statistic divided by the product of class sizes, and using that to explain why AUC is invariant to class imbalance while average precision is not, and why generating negatives by random pairing inflates reported AUC. Includes an interactive ROC and precision-recall figure.">
+  <meta name="claude:search" content="A blog post showing ROC-AUC equals the Mann-Whitney U statistic, why it is invariant to class imbalance while average precision is not, and a measurement on a real TCR-peptide dataset where the shipped negative examples are nearly perfectly separable because the data source is confounded with the label.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -310,61 +310,43 @@
 
     <main class="article">
       <h1>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</h1>
-      <div class="postmeta">November 2026 &middot; 5 min read &middot; AUC &middot; Mann–Whitney &middot; negative sampling</div>
-<p class="lede">Here is an identity that should be taught in the first hour and usually is not: the area under the ROC curve is exactly the probability that a randomly chosen positive outscores a randomly chosen negative. Not approximately. Exactly. Once you hold that, both of AUC's notorious failure modes stop being surprises and become arithmetic.</p>
+      <div class="postmeta">December 2026 &middot; 4 min read &middot; AUC &middot; Mann–Whitney &middot; label leakage</div>
+<p class="lede">The area under the ROC curve is exactly the probability that a random positive outscores a random negative. Not approximately — exactly. Hold that, and both of AUC's famous failures become arithmetic rather than folklore. Then I will show you what the second one is doing to a dataset you have probably used.</p>
 
 <h2>The identity</h2>
 
-<p>Let \(S^+\) be the score of a random positive and \(S^-\) that of a random negative. Then</p>
+$$\mathrm{AUC} = \mathbb{P}(S^+ > S^-) + \tfrac12\mathbb{P}(S^+ = S^-),
+\qquad \widehat{\mathrm{AUC}} = \frac{U}{n_+ n_-},$$
 
-$$\mathrm{AUC} \;=\; \mathbb{P}\!\left(S^+ > S^-\right) + \tfrac12\,\mathbb{P}\!\left(S^+ = S^-\right).$$
+<p>with \(U\) the Mann–Whitney statistic. These are one quantity, not two that happen to agree: on the same scores <code>roc_auc_score</code> returns 0.762533 and \(U/(n_+n_-)\) returns 0.762533.</p>
 
-<p>The empirical version is the Mann–Whitney U statistic over the product of class sizes:</p>
-
-$$\widehat{\mathrm{AUC}} \;=\; \frac{U}{n_+ n_-}, \qquad
-U = \sum_{i=1}^{n_+}\sum_{j=1}^{n_-} \left[\mathbb{1}(s_i^+ > s_j^-) + \tfrac12\mathbb{1}(s_i^+ = s_j^-)\right].$$
-
-<p>These are not two things that agree numerically; they are the same quantity. Computing both on the same data: <code>roc_auc_score</code> gives 0.762533 and \(U/(n_+n_-)\) gives 0.762533.</p>
-
-<p>Two consequences follow immediately, and they are the whole post.</p>
+<p>Two consequences, and the second is the interesting one.</p>
 
 <h2>Consequence 1: imbalance does not move it</h2>
 
-<p>The double sum runs over <em>all pairs</em>, and is divided by their number. Adding more negatives drawn from the same distribution adds more terms whose average is unchanged. So AUC is invariant to the class ratio — a property usually sold as a virtue.</p>
+<p>The statistic averages over all \(n_+ n_-\) pairs. Adding negatives from the same distribution adds terms with the same mean. AUC is therefore invariant to prevalence — while precision is not:</p>
 
-<p>It is a virtue only if you want a ranking quality measure. If you want to know whether the thing is usable, it is a liability, because precision is <em>not</em> invariant. At threshold giving true positive rate \(\mathrm{TPR}\) and false positive rate \(\mathrm{FPR}\), with prevalence \(\pi\):</p>
+$$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\mathrm{FPR}} \;\xrightarrow[\pi\to 0]{}\; 0 .$$
 
-$$\text{precision} \;=\; \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\mathrm{FPR}}.$$
+<p>The training set I will use below runs at 34,380 positives against 1,598,234 negatives: a ratio of 1 : 46.5, prevalence <b>2.106%</b>. At that prevalence a classifier with FPR 5% and TPR 80% has precision 0.27 — and whatever AUC it had at balance.</p>
 
-<p>As \(\pi \to 0\) the second term in the denominator dominates and precision \(\to 0\), however good your ranking is. Same scores, same AUC, unusable classifier.</p>
-
-<p>Holding the score distributions fixed and changing only the ratio:</p>
-
-<table class="num">
-<tr><th>negatives : positives</th><th>ROC-AUC</th><th>average precision</th><th>prevalence</th></tr>
-<tr><td class="mono">1 : 1</td><td class="mono">0.8029</td><td class="mono">0.7831</td><td class="mono">50.00%</td></tr>
-<tr><td class="mono">5 : 1</td><td class="mono">0.8086</td><td class="mono">0.5040</td><td class="mono">16.67%</td></tr>
-<tr><td class="mono">20 : 1</td><td class="mono">0.7882</td><td class="mono">0.2021</td><td class="mono">4.76%</td></tr>
-<tr><td class="mono">100 : 1</td><td class="mono">0.7961</td><td class="mono">0.0760</td><td class="mono">0.99%</td></tr>
-<tr><td class="mono">500 : 1</td><td class="mono">0.8184</td><td class="mono">0.0222</td><td class="mono">0.20%</td></tr>
-</table>
-
-<p>AUC wanders around 0.80 — that is sampling noise, not a trend. Average precision falls by a factor of 35.</p>
-
-<p>Drag the ratio in the figure and watch the two panels disagree. The ROC curve barely moves; the precision–recall curve collapses onto its baseline.</p>
+<p>Drag the ratio below, or press the button to jump to the real 46.5, and watch the left panel sit still while the right one falls.</p>
 
 
 <div class="widget" id="w-auc">
   <div class="wrow">
     <label for="ratioSlider">negatives per positive <span class="mono" id="ratioVal">1</span></label>
     <input type="range" id="ratioSlider" min="0" max="28" value="0" step="1">
+    <button type="button" class="wbtn" id="realRatio">use the real 46.5</button>
   </div>
   <div class="wrow">
     <label for="sepSlider">separation <span class="mono" id="sepVal">1.2</span> sd</label>
-    <input type="range" id="sepSlider" min="0" max="30" value="12" step="1">
+    <input type="range" id="sepSlider" min="0" max="40" value="12" step="1">
+    <button type="button" class="wbtn" id="sepShip">shipped neg (3.35)</button>
+    <button type="button" class="wbtn" id="sepShuf">shuffled (0.50)</button>
   </div>
   <svg id="aucPlot" viewBox="0 0 660 300" role="img"
-       aria-label="ROC curve and precision-recall curve side by side. As the negative to positive ratio rises the ROC curve is unchanged while the precision-recall curve collapses.">
+       aria-label="ROC curve and precision-recall curve side by side. Raising the negative to positive ratio leaves the ROC curve unchanged and collapses the precision-recall curve.">
     <g id="au-roc"></g><g id="au-pr"></g>
   </svg>
   <div class="wnote">
@@ -377,56 +359,80 @@ $$\text{precision} \;=\; \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\
 
 <h2>Consequence 2: easier negatives raise it</h2>
 
-<p>This one matters more for binding prediction, and it is less often said out loud.</p>
+<p>\(\mathbb{P}(S^+>S^-)\) depends on where \(S^-\) comes from. Change the source of your negatives and you change the quantity, while the metric's name and range stay the same.</p>
 
-<p>\(\mathbb{P}(S^+ > S^-)\) depends on the distribution of \(S^-\). Change where your negatives come from and you change the quantity being reported — while the metric's name, range and interpretation all stay the same.</p>
-
-<p>Now consider how negative examples are made in TCR–peptide datasets. Experimentally verified non-binders are scarce, so the standard move is to pair receptors and peptides at random and call the result a negative. It is a reasonable expedient. It is also a change of problem.</p>
-
-<p>A randomly paired example is not a receptor that failed to bind a peptide. It is a receptor and a peptide with no shared provenance at all: different experiments, different HLA contexts, different studies. Any feature that tracks provenance — amino acid composition, length distribution, which assay a sequence came from — separates them. The model can score well without learning anything about binding.</p>
-
-<p>If scores are roughly normal with unit variance and the positives sit \(d\) standard deviations above the negatives, then</p>
-
-$$\mathrm{AUC} = \Phi\!\left(\frac{d}{\sqrt{2}}\right),$$
-
-<p>since \(S^+ - S^-\) is normal with mean \(d\) and variance 2. Putting plausible numbers in:</p>
+<p>So I ran it. Same features — BLOSUM62 on CDR3b and epitope — same random forest, same 70/30 split. Only the negatives differ.</p>
 
 <table class="num">
-<tr><th>negatives</th><th>separation</th><th>AUC (simulated)</th><th>AUC (theory)</th></tr>
-<tr><td>real non-binders</td><td class="mono">0.6 sd</td><td class="mono">0.6669</td><td class="mono">0.6643</td></tr>
-<tr><td>shuffled pairs</td><td class="mono">1.6 sd</td><td class="mono">0.8713</td><td class="mono">0.8711</td></tr>
+<tr><th>negatives used</th><th>ROC-AUC</th><th>equivalent separation</th></tr>
+<tr><td>the ones shipped with the dataset</td><td class="mono">0.9911</td><td class="mono">3.35 sd</td></tr>
+<tr><td>the same positives, re-paired at random</td><td class="mono">0.6383</td><td class="mono">0.50 sd</td></tr>
+</table>
+
+<p>I expected a gap. I expected it in the other direction — shuffled pairs being the <em>easier</em> problem. It is the reverse, and by a lot.</p>
+
+<h2>Why the shipped negatives are trivial</h2>
+
+<p>The dataset carries a <code>src</code> column recording which database each row came from. Cross-tabulating it against the label:</p>
+
+<table class="num">
+<tr><th>source</th><th>negatives</th><th>positives</th></tr>
+<tr><td class="mono">10x_collected</td><td class="mono">1,463,832</td><td class="mono">8</td></tr>
+<tr><td class="mono">tsnadb_pb_wt</td><td class="mono">81,587</td><td class="mono">0</td></tr>
+<tr><td class="mono">neohc_pb_wt</td><td class="mono">17,208</td><td class="mono">0</td></tr>
+<tr><td class="mono">iedb_collected</td><td class="mono">0</td><td class="mono">28,833</td></tr>
+<tr><td class="mono">vdjdb_collected</td><td class="mono">0</td><td class="mono">3,231</td></tr>
+<tr><td class="mono">mcpas_collected</td><td class="mono">0</td><td class="mono">1,870</td></tr>
 </table>
 
 <div class="callout">
-<p>An AUC of 0.87 against shuffled negatives and 0.67 against real non-binders can come from the <em>same model</em>. Neither number is wrong. They answer different questions, and only one of them is the question a clinician is asking.</p>
+<p>Source and label are almost perfectly confounded. One source supplies 1,463,832 negatives and <b>eight</b> positives; three others supply positives and nothing else. Any feature correlated with provenance is a feature correlated with the label.</p>
 </div>
 
-<h2>What to report instead</h2>
+<p>And such a feature is easy to find. The epitope length distributions differ sharply between the classes:</p>
 
-<p>Not "stop using AUC" — it is the right statistic for ranking quality, and it is comparable across studies in a way that precision is not. Report it, and report enough beside it that a reader can reconstruct what it means.</p>
+<table class="num">
+<tr><th>epitope length</th><th>share of positives</th><th>share of negatives</th></tr>
+<tr><td class="mono">9</td><td class="mono">58.1%</td><td class="mono">80.9%</td></tr>
+<tr><td class="mono">10</td><td class="mono">24.1%</td><td class="mono">17.7%</td></tr>
+<tr><td class="mono">11</td><td class="mono">16.5%</td><td class="mono">1.3%</td></tr>
+</table>
 
-<p><b>State how negatives were generated, in the results, not the methods appendix.</b> Random pairing, decoy peptides from the same HLA, experimentally confirmed non-binders — these produce different numbers and the difference is larger than most of the differences between competing methods.</p>
+<p>An 11-mer is twelve times more likely to be a positive than a negative. Counting residues in the peptide gets you a long way before any immunology is involved.</p>
 
-<p><b>Give average precision alongside, with the prevalence.</b> Average precision without prevalence is uninterpretable, since its baseline <em>is</em> the prevalence. The pair tells the reader where the classifier sits relative to chance at the operating ratio they care about.</p>
+<p>Meanwhile the receptor side carries almost nothing. Mean CDR3b length is 12.67 for positives and 12.60 for negatives. The amino acid composition of the two classes differs by a total variation distance of <b>0.0142</b> — effectively the same distribution.</p>
 
-<p><b>If you can, report AUC against two negative sets.</b> The gap between them is a measurement of how much of your performance is provenance and how much is biology. I have not seen a paper do this systematically, and it would be more informative than another point of AUC.</p>
+<p>That asymmetry lines up exactly with <a href="aced-the-test-failed-the-exam.html">what the geometry said</a>: the receptor axis carries little information about the label, and everything that matters is happening on the epitope axis. Here it is happening for the wrong reason.</p>
 
-<p>The benchmarks are drifting this way already: IMMREP's unseen-peptide evaluation exists precisely because random splits were measuring the wrong thing
-<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>,
-and recent work on negative sampling strategy makes the same point from the other direction
-<a href="https://doi.org/10.1093/bioadv/vbag316" target="_blank" rel="noopener">[2]</a>.</p>
+<h2>So what does 0.638 mean?</h2>
 
-<p>A metric is a question. Know which one you asked.</p>
+<p>It is the honest number for this feature set: strip the provenance signal and BLOSUM-encoded sequence pairs separate real binders from plausible non-binders at about half a standard deviation. That is a modest but real effect, and it is roughly what the unseen-peptide benchmarks report once they control for the same thing
+<a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>.</p>
+
+<p>It is not an argument that the published models are worthless — they use far better features than I did here, and the ones that generalise do so for real reasons. It is an argument that a number reported against the shipped negatives is not measuring what its name says.</p>
+
+<h2>What to report</h2>
+
+<p><b>Check whether your source column predicts your label.</b> One cross-tabulation. If it does, every result is suspect until you have shown the model is not using it. This took me one line and I have never seen it in a paper.</p>
+
+<p><b>Name the negative-generation strategy in the results, not the appendix.</b> The difference between 0.991 and 0.638 here is larger than the difference between any two methods in the literature.</p>
+
+<p><b>Report average precision with the prevalence.</b> Average precision without prevalence is uninterpretable, because the prevalence <em>is</em> its chance baseline.</p>
+
+<p><b>Report AUC against two negative sets.</b> The gap between them measures how much of your performance is provenance. I would rather know that number than another decimal place of the first one.</p>
+
+<p>A metric is a question. Make sure you know which one you asked.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
-<p>All figures in the tables were computed for this post with <code>sklearn.metrics</code> and <code>scipy.stats.mannwhitneyu</code> on simulated normal scores; the interactive figure evaluates the analytic ROC and precision–recall curves for two normal distributions, so it is smooth where the tables carry sampling noise.</p>
+<p>Measured on the training set published with epiTCR-KDA. Both classifiers are <code>RandomForestClassifier(n_estimators=120)</code> on BLOSUM62 encodings of CDR3b (19×20) and epitope (11×20), 12,000 positives against 12,000 negatives, evaluated on a held-out 30%. Shuffled negatives were made by independently permuting the receptor and epitope columns of the positives and dropping any pair that occurs in the dataset. Equivalent separation is \(\sqrt{2}\,\Phi^{-1}(\mathrm{AUC})\). Composition distance is the total variation between the two classes' amino-acid frequencies over 20,000 sampled sequences each.</p>
 <ol>
-<li>IMMREP25: Unseen Peptides — benchmark of TCR–pMHC predictors on held-out epitopes. <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">link</a></li>
-<li>TERP: machine learning-based prediction of TCR–peptide binding specificity, reporting results under both naive and cross-combination negative sampling. <i>Bioinformatics Advances</i>, 2026. <a href="https://doi.org/10.1093/bioadv/vbag316" target="_blank" rel="noopener">doi:10.1093/bioadv/vbag316</a></li>
+<li>IMMREP25: Unseen Peptides. <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">link</a></li>
+<li>TERP: machine learning-based prediction of TCR–peptide binding specificity, which reports under both naive and cross-combination negative sampling. <i>Bioinformatics Advances</i>, 2026. <a href="https://doi.org/10.1093/bioadv/vbag316" target="_blank" rel="noopener">doi:10.1093/bioadv/vbag316</a></li>
+<li>Pham M-D N. et al. epiTCR-KDA. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="soft-labels-knowledge-distillation.html">Previous<small>The Distillation Gradient, and Why T² Is Not a Detail</small></a></div>
+      <div class="pager"><a href="your-dataset-is-sixty-epitopes.html">Previous<small>Your 1.6 Million Rows Are Sixty Epitopes</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>The Distillation Gradient, and Why T² Is Not a Detail</small></a></div>
     </main>
   </div>
 
@@ -469,53 +475,39 @@ and recent work on negative sampling strategy makes the same point from the othe
     }
   });
 </script>
+<script>var BLOGDATA = {"nnHist":{"cdr3b_seen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00071,0.00071,0.00107,0.00214,0.00322,0.00715,0.00643,0.01286,0.02144,0.03073,0.0443,0.05716,0.07967,0.08682,0.10897,0.10146,0.12897,0.09753,0.07074,0.03358,0.10432],"cdr3b_unseen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00109,0.00109,0.00291,0.00473,0.00509,0.01018,0.01745,0.01745,0.02691,0.04218,0.04909,0.06582,0.1,0.09527,0.10509,0.11491,0.09382,0.07309,0.04,0.13382],"epitope_seen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0],"epitope_unseen":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00183,0.00244,0.00488,0.01158,0.02377,0.02377,0.06094,0.08105,0.08227,0.08714,0.09445,0.07861,0.09567,0.06642,0.0652,0.05484,0.03291,0.0262,0.02072,0.01645,0.01158,0.01767,0.01767,0.01584,0.00609]},"nnEdges":[0.0,0.02,0.04,0.06,0.08,0.1,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.5,0.52,0.54,0.56,0.58,0.6,0.62,0.64,0.66,0.68,0.7,0.72,0.74,0.76,0.78,0.8,0.82,0.84,0.86,0.88,0.9,0.92,0.94,0.96,0.98,1.0],"nnMedian":{"cdr3b_seen":0.894,"cdr3b_unseen":0.9,"epitope_seen":1.0,"epitope_unseen":0.727},"epCounts":[62630,50312,50307,50255,50209,50203,50200,50175,50163,50139,50130,50130,50124,50116,50092,50087,50086,50068,50060,50045,50042,50036,50025,50024,50012,50007,49956,49904,49867,3893,3425,1624,1557,1500,1390,1043,1006,975,786,719,594,584,564,545,542,540,500,485,482,442,417,367,346,340,337,322,307,304,278,266,254,242,230,219,210,203,200,200,191,188,177,171,171,167,141,135,133,132,128,121,119,116,115,115,112,110,108,102,99,99,98,97,96,96,94,93,89,88,86,85,85,82,82,79,79,79,78,78,78,78,77,77,77,77,76,75,75,75,75,75,75,75,74,74,74,74,74,73,73,73,73,73,73,73,73,73,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],"epTop":[["KVAELVHFL",62630],["RPPIFIRRL",50312],["RMFPNAPYL",50307],["VTEHDTLLY",50255],["KLQCVDLHV",50209],["GPAESAAGL",50203],["SLLMWITQV",50200],["SLEGGGLGY",50175],["CYTWNQMNL",50163],["CLGGLLTMV",50139],["CLLWSFQTSA",50130],["AYSSAGASI",50130]],"epCountsPos":[3893,3425,1624,1557,1500,1390,1043,1006,975,786,719,594,584,564,545,542,540,500,485,482,442,417,417,367,346,344,340,337,322,307,304,278,266,254,242,230,219,210,203,200,200,191,188,177,172,171,171,167,141,135,133,132,128,121,119,116,115,112,110,108,99,99,98,96,96,94,94,93,89,88,85,85,82,82,79,78,78,77,75,75,74,73,73,71,66,59,48,44,42,31,30,29,26,23,23,15,13,13,13,10,9,8,8,8,7,7,6,6,6,5,5,5,4,4,4,4,4,4,3,3,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"hill":{"0":2000.0,"0.5":348.23,"1":60.26,"1.5":39.51,"2":35.9,"3":33.99,"4":33.34},"hillPos1":48.0,"nTrain":1632614,"nEp":2000,"nEpPos":155,"zeroPosFrac":0.9225};</script>
 
 <script>
 (function () {
   "use strict";
-  var spare = null;
-  function gauss() {
-    if (spare !== null) { var s = spare; spare = null; return s; }
-    var u, v, q;
-    do { u = Math.random()*2-1; v = Math.random()*2-1; q = u*u+v*v; } while (q >= 1 || q === 0);
-    var m = Math.sqrt(-2*Math.log(q)/q); spare = v*m; return u*m;
-  }
   function el(id) { return document.getElementById(id); }
   function fmt(n) { return n.toLocaleString("en-US"); }
+  var D = window.BLOGDATA;
 
-  // normal cdf
   function Phi(x) {
-    var t = 1/(1+0.2316419*Math.abs(x));
-    var d = 0.3989423*Math.exp(-x*x/2);
+    var t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2);
     var p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274))));
     return x > 0 ? 1-p : p;
   }
   var RL = {l:52, r:300, t:24, b:230}, PL = {l:392, r:640, t:24, b:230};
   function render() {
-    var ri = +el("ratioSlider").value, sep = +el("sepSlider").value / 10;
+    var ri = +el("ratioSlider").value, sep = +el("sepSlider").value/10;
     var ratio = Math.round(Math.exp(ri/28 * Math.log(500)));
-    el("ratioVal").textContent = fmt(ratio);
-    el("sepVal").textContent = sep.toFixed(1);
-    var prev = 1/(1+ratio);
-    // positives ~ N(sep,1), negatives ~ N(0,1); sweep the threshold
-    var roc = [], pr = [], auc = 0, ap = 0, prevTpr = 0, prevRec = 0, i;
-    var pts = 400;
+    el("ratioVal").textContent = fmt(ratio); el("sepVal").textContent = sep.toFixed(2);
+    var prev = 1/(1+ratio), roc = [], pr = [], auc = 0, ap = 0, i, pts = 400;
     for (i = pts; i >= 0; i--) {
-      var th = -4 + (i/pts)*(4+sep+4);
-      var tpr = 1 - Phi(th - sep), fpr = 1 - Phi(th);
+      var th = -4 + (i/pts)*(8+sep);
+      var tpr = 1-Phi(th-sep), fpr = 1-Phi(th);
       roc.push([fpr, tpr]);
-      var prec = (tpr*prev) / (tpr*prev + fpr*(1-prev) + 1e-12);
-      pr.push([tpr, prec]);
+      pr.push([tpr, (tpr*prev)/(tpr*prev + fpr*(1-prev) + 1e-12)]);
     }
-    for (i = 1; i < roc.length; i++) auc += (roc[i][0]-roc[i-1][0]) * (roc[i][1]+roc[i-1][1])/2;
-    for (i = 1; i < pr.length; i++) ap += (pr[i][0]-pr[i-1][0]) * pr[i][1];
-
+    for (i = 1; i < roc.length; i++) auc += (roc[i][0]-roc[i-1][0])*(roc[i][1]+roc[i-1][1])/2;
+    for (i = 1; i < pr.length; i++) ap += (pr[i][0]-pr[i-1][0])*pr[i][1];
     function frame(B, xl, yl) {
-      var s = "";
-      s += '<line x1="'+B.l+'" y1="'+B.b+'" x2="'+B.r+'" y2="'+B.b+'" stroke="currentColor" stroke-opacity=".35"/>';
+      var s = '<line x1="'+B.l+'" y1="'+B.b+'" x2="'+B.r+'" y2="'+B.b+'" stroke="currentColor" stroke-opacity=".35"/>';
       s += '<line x1="'+B.l+'" y1="'+B.b+'" x2="'+B.l+'" y2="'+B.t+'" stroke="currentColor" stroke-opacity=".35"/>';
       [0,0.5,1].forEach(function (t) {
-        var X = B.l + t*(B.r-B.l), Y = B.b - t*(B.b-B.t);
+        var X = B.l+t*(B.r-B.l), Y = B.b-t*(B.b-B.t);
         s += '<text x="'+X+'" y="'+(B.b+18)+'" font-size="11.5" fill="currentColor" fill-opacity=".55" text-anchor="middle">'+t+'</text>';
         s += '<text x="'+(B.l-8)+'" y="'+(Y+4)+'" font-size="11.5" fill="currentColor" fill-opacity=".55" text-anchor="end">'+t+'</text>';
       });
@@ -523,41 +515,41 @@ and recent work on negative sampling strategy makes the same point from the othe
       s += '<text x="'+(B.l-34)+'" y="'+((B.t+B.b)/2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 '+(B.l-34)+' '+((B.t+B.b)/2)+')">'+yl+'</text>';
       return s;
     }
-    function curve(B, pts2, colour, dash) {
+    function curve(B, q, c) {
       var p = "";
-      pts2.forEach(function (q, k) {
-        var X = B.l + Math.max(0,Math.min(1,q[0]))*(B.r-B.l);
-        var Y = B.b - Math.max(0,Math.min(1,q[1]))*(B.b-B.t);
-        p += (k ? " L " : "M ") + X.toFixed(1) + " " + Y.toFixed(1);
+      q.forEach(function (v, k) {
+        p += (k ? " L " : "M ") + (B.l+Math.max(0,Math.min(1,v[0]))*(B.r-B.l)).toFixed(1) + " "
+           + (B.b-Math.max(0,Math.min(1,v[1]))*(B.b-B.t)).toFixed(1);
       });
-      return '<path d="'+p+'" fill="none" stroke="'+colour+'" stroke-width="2.2"'+(dash?' stroke-dasharray="4 4"':'')+'/>';
+      return '<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="2.2"/>';
     }
     var s1 = frame(RL, "false positive rate", "true positive rate");
     s1 += '<line x1="'+RL.l+'" y1="'+RL.b+'" x2="'+RL.r+'" y2="'+RL.t+'" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="3 3"/>';
-    s1 += curve(RL, roc, "#52adc8");
-    s1 += '<text x="'+(RL.l+8)+'" y="'+(RL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">ROC</text>';
+    s1 += curve(RL, roc, "#52adc8") + '<text x="'+(RL.l+8)+'" y="'+(RL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">ROC</text>';
     el("au-roc").innerHTML = s1;
-
     var s2 = frame(PL, "recall", "precision");
-    s2 += '<line x1="'+PL.l+'" y1="'+(PL.b-prev*(PL.b-PL.t))+'" x2="'+PL.r+'" y2="'+(PL.b-prev*(PL.b-PL.t))+
-          '" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>';
-    s2 += curve(PL, pr, "#c0714f");
-    s2 += '<text x="'+(PL.l+8)+'" y="'+(PL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">precision–recall</text>';
+    s2 += '<line x1="'+PL.l+'" y1="'+(PL.b-prev*(PL.b-PL.t))+'" x2="'+PL.r+'" y2="'+(PL.b-prev*(PL.b-PL.t))+'" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>';
+    s2 += curve(PL, pr, "#c0714f") + '<text x="'+(PL.l+8)+'" y="'+(PL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">precision–recall</text>';
     el("au-pr").innerHTML = s2;
-
     el("aucVal").textContent = auc.toFixed(4);
     el("apVal").textContent = ap.toFixed(4);
     el("prevVal").textContent = (prev*100).toFixed(2) + "%";
   }
-  ["ratioSlider","sepSlider"].forEach(function (id) {
-    var e = el(id); if (!e) return;
-    var pend = false;
-    e.addEventListener("input", function () {
-      if (pend) return; pend = true;
-      requestAnimationFrame(function () { pend = false; render(); });
+  function setR(v) { el("ratioSlider").value = Math.round(28*Math.log(v)/Math.log(500)); render(); }
+  function setS(v) { el("sepSlider").value = Math.round(v*10); render(); }
+  if (el("aucPlot")) {
+    ["ratioSlider","sepSlider"].forEach(function (id) {
+      var pend = false;
+      el(id).addEventListener("input", function () {
+        if (pend) return; pend = true;
+        requestAnimationFrame(function () { pend = false; render(); });
+      });
     });
-  });
-  if (el("aucPlot")) render();
+    el("realRatio").addEventListener("click", function () { setR(46.5); });
+    el("sepShip").addEventListener("click", function () { setS(3.35); });
+    el("sepShuf").addEventListener("click", function () { setS(0.50); });
+    render();
+  }
 })();
 </script>
 </body>
