@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Detection Limit of Helical Periodicity in cfDNA Fragment Lengths · Pham Nguyen My Diem</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+    :root {
+      --text: #494e52;
+      --muted: #7a8288;
+      --link: #2f7f93;
+      --border: #f2f3f3;
+      --bg: #fff;
+      --accent: #52adc8;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- top nav ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 10;
+    }
+    .masthead nav {
+      max-width: 1180px; margin: 0 auto; padding: .9rem 1.5rem;
+      display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap;
+    }
+    .masthead .site-title { font-weight: 700; color: var(--text); margin-right: auto; }
+    .masthead a { color: var(--text); font-size: 1rem; }
+    .masthead a:hover { color: var(--link); text-decoration: none; }
+
+    /* ---------- layout ---------- */
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem;
+      display: grid; grid-template-columns: 270px 1fr; gap: 3rem;
+    }
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; gap: 1.5rem; }
+      .sidebar { position: static !important; text-align: center; }
+      .sidebar ul { display: inline-block; text-align: left; }
+    }
+
+    /* ---------- sidebar ---------- */
+    .sidebar { position: sticky; top: 5rem; align-self: start; font-size: 1rem; }
+    .sidebar img.avatar {
+      width: 170px; height: 170px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #e5e7e8; padding: 4px; background: #fff;
+    }
+    .sidebar h3 { margin: .8rem 0 .2rem; font-size: 1.3rem; color: #313639; }
+    .sidebar .bio { color: var(--muted); margin: 0 0 .8rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: .35rem 0; }
+    .sidebar li i { width: 1.3rem; text-align: center; color: var(--muted); margin-right: .35rem; }
+    .sidebar li a { color: var(--text); }
+    .sidebar li a:hover { color: var(--link); }
+
+    /* ---------- main ---------- */
+    main h1 { font-size: 2rem; margin: 0 0 1rem; color: #313639; }
+    main h2 {
+      font-size: 1.35rem; margin: 2.4rem 0 1rem; padding-bottom: .4rem;
+      border-bottom: 1px solid #e5e7e8; color: #313639;
+    }
+    main h3.year { font-size: 1.05rem; color: var(--muted); margin: 1.6rem 0 .6rem; }
+    main p { margin: 0 0 1rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .82rem; padding: .15rem .65rem; border-radius: 999px;
+      background: #eef7fa; color: #2f7f93; border: 1px solid #d6edf3;
+    }
+
+    /* publications */
+    .pub { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; margin: 0 0 1.5rem; }
+    .pub .teaser {
+      height: 96px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .95rem; text-align: center; padding: .5rem; line-height: 1.2;
+    }
+    .pub .title { font-weight: 700; color: #313639; }
+    .pub .authors, .pub .venue { font-size: 1rem; }
+    .pub .venue { color: #313639; font-style: italic; font-weight: 700; }
+    .pub .links { font-size: .95rem; margin-top: .15rem; }
+    .pub .links a + a::before { content: " | "; color: var(--muted); }
+    @media (max-width: 560px) {
+      .pub { grid-template-columns: 1fr; }
+      .pub .teaser { height: 64px; }
+    }
+    .t-tcr { background: linear-gradient(135deg, #3a7bd5, #52adc8); }
+    .t-mhc { background: linear-gradient(135deg, #6a5acd, #9d7fe0); }
+    .t-cfdna { background: linear-gradient(135deg, #e0607e, #f0a35e); }
+
+    /* timeline lists */
+    .item { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+    .item .what { font-weight: 600; color: #313639; }
+    .item .where { color: var(--muted); font-size: .92rem; }
+    .item .when { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    @media (max-width: 560px) { .item { flex-direction: column; gap: 0; } }
+
+    /* footer */
+    footer {
+      max-width: 1180px; margin: 3rem auto 0; padding: 1.4rem 1.5rem 2rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--muted); margin-right: 1rem; }
+
+    .interest { margin: 0 0 .7rem; }
+    .interest b { color:#313639; }
+    .bul { margin:.3rem 0 0; padding-left:1.1rem; font-size:.93rem; }
+    .bul li { margin:.15rem 0; }
+    .item { flex-wrap: nowrap; }
+    .sub { font-size:1.05rem; color:#313639; margin:1.6rem 0 .7rem; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; color:#fff; background:#7a8288; border-radius:3px; padding:0 .35rem; margin-right:.4rem; vertical-align:1px; }
+    .skills { display:grid; grid-template-columns: 200px 1fr; gap:.4rem 1rem; font-size:1rem; }
+    .skills dt { font-weight:600; color:#313639; }
+    .skills dd { margin:0; }
+    @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
+    .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
+    .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+
+    .thumb { display:flex; align-items:center; justify-content:center; height:120px; border:1px solid #e5e7e8; border-radius:6px; background:#fff; overflow:hidden; padding:4px; }
+    .thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+    .thumb:hover { border-color:#52adc8; }
+    .pub { grid-template-columns: 190px 1fr !important; }
+    @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
+
+    /* ---- publication cards v2 ---- */
+    .pub { grid-template-columns: 230px 1fr !important; gap: 1.4rem !important; align-items: center;
+           padding: 1.1rem 0; margin: 0 !important; border-bottom: 1px solid #eef0f1; }
+    .pub:last-of-type { border-bottom: none; }
+    .thumb { height: 150px !important; background: #fafbfb !important; border: 1px solid #e5e7e8; border-radius: 8px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .15s, transform .15s; padding: 6px !important; }
+    .thumb:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .pub .title { font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+    .pub .authors { color: #5b6268; margin-bottom: .15rem; }
+    .pub .venue { font-style: normal !important; font-weight: 700 !important; color: #2f7f93 !important; }
+    .pub .venue .note { font-weight: 400; color: var(--muted); }
+    .pub .links { margin-top: .5rem !important; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pub .links a + a::before { content: none !important; }
+    .pub .links a { font-size: .82rem; padding: .12rem .7rem; border: 1px solid #c9dfe5; border-radius: 4px;
+                    color: #2f7f93; background: #fff; text-decoration: none; }
+    .pub .links a:hover { background: #2f7f93; color: #fff; border-color: #2f7f93; }
+    .sub { font-weight: 700; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em;
+           font-size: .85rem !important; margin: 2rem 0 .2rem !important; }
+    @media (max-width:640px){ .pub{grid-template-columns:1fr !important;} .thumb{height:190px !important;} }
+    .pub .title a { color: #313639; } .pub .title a:hover { color: #2f7f93; text-decoration: none; }
+
+    /* sidebar icon brand colors + hanging indent */
+    .sidebar li { display: flex; align-items: flex-start; }
+    .sidebar li a { display: flex; align-items: flex-start; }
+    .sidebar li i { flex: 0 0 1.3rem; margin-top: .25rem; }
+    .sidebar .fa-location-dot { color: var(--muted) !important; }
+    .sidebar .fa-building-columns { color: var(--muted) !important; }
+    .sidebar .fa-envelope { color: var(--muted) !important; }
+    .sidebar .fa-google-scholar { color: #4285F4 !important; }
+    .sidebar .fa-orcid { color: #A6CE39 !important; }
+    .sidebar .fa-github { color: #181717 !important; }
+    .sidebar .fa-linkedin { color: #0A66C2 !important; }
+    .sidebar .fa-file-lines { color: #E5252A !important; }
+
+    /* ---------- theme toggle + dark mode ---------- */
+    .theme-btn { background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--text);
+                 padding: .2rem .45rem; border-radius: 6px; line-height: 1; }
+    .theme-btn:hover { background: rgba(127,127,127,.15); }
+    html[data-theme="dark"] body { background: #1b1f23; color: #c9ced3; }
+    html[data-theme="dark"] .masthead { background: rgba(27,31,35,.96); border-color: #2c3238; }
+    html[data-theme="dark"] .masthead a, html[data-theme="dark"] .theme-btn,
+    html[data-theme="dark"] .sidebar li a { color: #d4d8dc; }
+    html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] .sidebar h3,
+    html[data-theme="dark"] .pub .title, html[data-theme="dark"] .pub .title a,
+    html[data-theme="dark"] .pubpage .auth b, html[data-theme="dark"] .pub .authors b, html[data-theme="dark"] main b { color: #eef0f2; }
+    html[data-theme="dark"] main h2 { border-color: #2c3238; }
+    html[data-theme="dark"] a { color: #6cc4dc; }
+    html[data-theme="dark"] .pub { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .authors, html[data-theme="dark"] .pubpage .auth { color: #aab1b7; }
+    html[data-theme="dark"] .pub .venue { color: #6cc4dc !important; }
+    html[data-theme="dark"] .thumb, html[data-theme="dark"] .pubpage .figbox { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .links a, html[data-theme="dark"] .pubpage .btns a, html[data-theme="dark"] .pubpage summary {
+      background: transparent; border-color: #3a5560; color: #6cc4dc; }
+    html[data-theme="dark"] .pub .links a:hover, html[data-theme="dark"] .pubpage .btns a:hover, html[data-theme="dark"] .pubpage summary:hover {
+      background: #2f7f93; color: #fff; }
+    html[data-theme="dark"] .pubpage pre { background: #22272c; border-color: #2c3238; color: #c9ced3; }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager > *:first-child { border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar img.avatar { background: #1b1f23; border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar .fa-github { color: #e6e6e6 !important; }
+    html[data-theme="dark"] footer { border-color: #2c3238; }
+  </style>
+
+  <style>
+    .masthead a.here { color: var(--accent) }
+    main h1.blogtitle { font-size:2.3rem; font-weight:700; letter-spacing:-.021em;
+      line-height:1.16; margin:0 0 .3rem }
+    .blog-intro { color:var(--muted); margin:0 0 1.8rem; font-size:1.02rem; max-width:40rem; line-height:1.6 }
+    .filters { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 1.7rem; padding-bottom:1.1rem;
+      border-bottom:1px solid var(--border) }
+    .filters button { font:inherit; font-size:.82rem; cursor:pointer; padding:.22rem .65rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .filters button:hover { border-color:var(--accent); color:var(--accent) }
+    .filters button[aria-pressed="true"] { background:var(--link); border-color:var(--link); color:#fff }
+    .post { display:flex; gap:1rem; padding:1.15rem 0; border-bottom:1px solid var(--border) }
+    .post .num { color:var(--muted); font-size:.82rem; min-width:1.7rem; padding-top:.3rem;
+      font-variant-numeric:tabular-nums }
+    .post .ptitle { font-weight:600; font-size:1.17rem; line-height:1.32; letter-spacing:-.008em }
+    .post .ptitle a { text-decoration:none }
+    .post .ptitle a:hover { text-decoration:underline }
+    .post .meta, .postmeta { color:var(--muted); font-size:.83rem; margin-top:.28rem }
+    .post .dek { font-size:.95rem; margin-top:.42rem; line-height:1.62 }
+    .post .ptags { margin-top:.5rem; display:flex; gap:.35rem; flex-wrap:wrap }
+    .post .ptags span { font-size:.73rem; padding:.1rem .45rem; border-radius:2px;
+      background:var(--border); color:var(--muted) }
+
+    .article { max-width:41rem; font-size:1.045rem; line-height:1.72 }
+    .article h1 { font-size:2.45rem; font-weight:700; letter-spacing:-.023em; line-height:1.14;
+      margin:0 0 .35rem }
+    .article .postmeta { margin:0 0 1.9rem; font-size:.85rem }
+    .article .lede { font-size:1.14rem; line-height:1.62; color:var(--text); margin:0 0 1.7rem }
+    .article h2 { margin:2.5rem 0 .85rem; font-size:1.42rem; font-weight:600; letter-spacing:-.012em;
+      line-height:1.3; padding:0; border:none }
+    .article h3 { margin:1.8rem 0 .55rem; font-size:1.1rem; font-weight:600 }
+    .article p { margin:0 0 1.15rem }
+    .article ul, .article ol { margin:0 0 1.15rem; padding-left:1.35rem }
+    .article li { margin:.35rem 0 }
+    .article .callout { border-left:3px solid var(--accent); background:rgba(82,173,200,.07);
+      padding:.85rem 1.05rem; margin:1.7rem 0; font-size:1rem; border-radius:0 3px 3px 0 }
+    .article .callout p:last-child { margin-bottom:0 }
+    .article code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.87em;
+      background:var(--border); padding:.1rem .3rem; border-radius:2px }
+    .article pre { background:var(--border); padding:.85rem 1rem; border-radius:3px; overflow-x:auto;
+      font-size:.85rem; line-height:1.55; margin:1.35rem 0 }
+    .article pre code { background:none; padding:0 }
+
+    /* Figures, set as a journal would: no frame, rule above the caption,
+       numbered caption with a bold lead-in, controls in a quiet strip. */
+    .fig { margin:2.1rem 0; padding:0 }
+    .fig svg { width:100%; height:auto; display:block; color:var(--text) }
+    .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+      margin:.5rem 0 0; font-size:.8rem; color:var(--muted) }
+    .fig .figctl label { font-size:.8rem; color:var(--muted) }
+    .fig .figctl input[type=range] { flex:1; min-width:150px; max-width:260px; accent-color:var(--link) }
+    .fig .figctl button { font:inherit; font-size:.76rem; cursor:pointer; padding:.1rem .5rem;
+      border-radius:2px; border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .fig .figctl button:hover { border-color:var(--accent); color:var(--accent) }
+    .fig .figctl button[aria-pressed="true"] { border-color:var(--link); color:var(--link) }
+    .fig figcaption { margin:.95rem 0 0; padding-top:.7rem; border-top:1px solid var(--border);
+      font-size:.855rem; line-height:1.62; color:var(--muted); text-align:left }
+    .fig figcaption b.fignum { color:var(--text); font-weight:700 }
+    .fig .readout { font-variant-numeric:tabular-nums }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+
+    .article table.num { border-collapse:collapse; margin:1.6rem 0; font-size:.9rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.38rem .65rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.81rem;
+      border-bottom:1.5px solid var(--border) }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+
+    .refs { margin-top:2.8rem; padding-top:1.2rem; border-top:1px solid var(--border); font-size:.88rem }
+    .refs h2 { border:none; margin:0 0 .7rem; font-size:1.08rem; padding:0 }
+    .refs ol { padding-left:1.25rem; color:var(--muted) }
+    .refs li { margin:.45rem 0; line-height:1.6 }
+    .katex { font-size:1.03em }
+    .katex-display { margin:1.5rem 0; overflow-x:auto; overflow-y:hidden; padding:.2rem 0 }
+
+    html[data-theme="dark"] .filters, html[data-theme="dark"] .post,
+    html[data-theme="dark"] .refs, html[data-theme="dark"] .fig figcaption,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td
+      { border-color:#2c3238 }
+    html[data-theme="dark"] .filters button, html[data-theme="dark"] .fig .figctl button
+      { border-color:#2c3238; color:#aab1b7 }
+    html[data-theme="dark"] .post .ptags span, html[data-theme="dark"] .article code,
+    html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
+    html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
+    html[data-theme="dark"] .fig figcaption b.fignum { color:#eef0f2 }
+    @media (max-width:700px) {
+      .post { gap:.6rem } .post .num { display:none }
+      .article h1 { font-size:1.95rem } main h1.blogtitle { font-size:1.9rem }
+      .article { font-size:1rem }
+    }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
+  </style>
+
+</head>
+<body>
+
+<header class="masthead">
+    <nav>
+      <a class="site-title" href="../index.html">Pham Nguyen My Diem</a>
+      <a href="../index.html#publications">Publications</a>
+      <a href="../cv.pdf">CV</a>
+      <a href="index.html">Blog</a>
+      <button class="theme-btn" id="theme-toggle" title="toggle theme" aria-label="toggle theme"><i class="fa-solid fa-sun"></i></button>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="sidebar">
+      <img class="avatar" src="https://github.com/ddiem-ri-4D.png" alt="My-Diem Nguyen Pham" />
+      <h3>Pham Nguyen My Diem</h3>
+      <p class="bio">Senior Machine Learning Engineer<br/>AI for Bioinformatics</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>Ho Chi Minh City, Vietnam</li>
+        <li><i class="fa-solid fa-building-columns"></i>Gene Solutions – Medical Genetics Institute</li>
+        <li><a href="mailto:mydiem1802@gmail.com"><i class="fa-solid fa-envelope"></i>Email</a></li>
+        <li><a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i>Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+        <li><a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i>LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <main class="article">
+      <h1>The Detection Limit of Helical Periodicity in cfDNA Fragment Lengths</h1>
+      <div class="postmeta">December 2026 &middot; 6 min read &middot; spectral analysis &middot; cfDNA fragmentomics &middot; study design</div>
+<p class="lede">A cell-free DNA fragment-length histogram has a ripple in it with a period of
+about 10.4&nbsp;bp &mdash; the pitch of the DNA double helix, left behind by where the nuclease
+could reach as the molecule wound around the nucleosome. The ripple is small. Before reading
+anything into its size, it is worth asking how much of what we see is the ripple and how much
+is the noise of having counted a finite number of fragments.</p>
+
+<p>That question has an exact answer, and the answer is older than the sequencing. It turns on
+a fact about periodograms that is easy to state and easy to get wrong: under pure counting noise,
+the height of a spectral peak does not settle down as the sample grows.</p>
+
+<h2>The ordinate does not converge</h2>
+
+<p>Take counts \(n_k\) in one-base-pair bins across a window of \(m\) lengths, with expected counts
+\(\lambda_k\). Standardise them,</p>
+
+$$ x_k = \frac{n_k - \lambda_k}{\sqrt{\lambda_k}}, $$
+
+<p>which for the depths we work at is close to standard normal and close to independent across bins.
+The periodogram ordinate at frequency \(j\) is</p>
+
+$$ I_j = \frac{1}{m}\left| \sum_{k=1}^{m} x_k\, e^{-2\pi i jk/m} \right|^2 .$$
+
+<p>Each ordinate is a sum of squares of two roughly independent normal variables with variance
+\(1/2\), so \(I_j\) is exponential with mean 1, whatever \(m\) is. Simulating 200,000 null windows
+of \(m = 81\) bins gives a mean of 0.9996 and a variance of 0.9997, and
+\(\Pr(I_j > 3) = 0.0498\) against \(e^{-3} = 0.0498\).</p>
+
+<div class="callout">
+<p>This is the part that catches people out. Averaging more fragments does not make an individual
+ordinate quieter. It makes the signal grow while the noise stays exponential with mean&nbsp;1. The
+peak becomes visible because it rises, not because the floor falls.</p>
+</div>
+
+<p>So a peak three times the mean is not evidence of anything: one ordinate in twenty clears that
+bar by chance, and a window of 81&nbsp;bins has 40 of them to offer.</p>
+
+
+<figure class="fig" id="f-pg">
+  <svg viewBox="0 0 680 448" role="img"
+       aria-label="Panel a, a periodogram of simulated fragment-length counts with the Fisher significance threshold drawn across it. Panel b, the sequencing depth needed for eighty per cent power as a function of modulation amplitude, on log axes.">
+    <g id="pg-a"></g><g id="pg-b"></g>
+  </svg>
+  <div class="figctl">
+    <label for="pgN">fragments <b class="readout mono" id="pgNv">—</b></label>
+    <input type="range" id="pgN" min="3.5" max="8" step="0.05" value="5.13">
+    <label for="pgA">amplitude <b class="readout mono" id="pgAv">—</b></label>
+    <input type="range" id="pgA" min="0" max="12" step="0.25" value="2">
+    <button type="button" id="pgNew">resample</button>
+  </div>
+  <figcaption><b class="fignum">Figure 1</b> | <b>Counting noise sets a floor, and Fisher's test says where it is.</b>
+  <b>a</b>, Periodogram of fragment counts in the 100&ndash;180&nbsp;bp window, simulated from a
+  multinomial with a cosine modulation of amplitude <i>A</i> at a period of 10.4&nbsp;bp. Under the null
+  every ordinate is an independent Exp(1) variable, so the dashed line is not a fixed multiple of the
+  mean but the threshold of Fisher's exact test for the largest of
+  <span class="mono" id="pgM">—</span> ordinates at &alpha;&nbsp;=&nbsp;0.05. <b>b</b>, Depth required
+  for 80% power, <span class="mono">N = 54/A&sup2;</span>, against amplitude. The marker tracks the
+  slider. Both panels are redrawn from a fresh multinomial draw on each change.</figcaption>
+</figure>
+
+<h2>Fisher's test, 1929</h2>
+
+<p>Fisher asked the right question &mdash; not whether an ordinate is large, but whether the largest
+of \(M\) of them is larger than the largest should be. For the statistic</p>
+
+$$ g = \frac{\max_j I_j}{\sum_j I_j}, $$
+
+<p>he obtained the null distribution in closed form,</p>
+
+$$ \Pr(g > x) = \sum_{j=1}^{\lfloor 1/x \rfloor} (-1)^{j-1} \binom{M}{j} (1 - jx)^{M-1}. $$
+
+<p>Normalising by the total is what makes this work: it removes the unknown noise scale, so no
+estimate of the variance is needed. For \(M = 40\) the formula puts the 5% critical value at
+\(g^{*} = 0.15738\), and simulation rejects at 0.0507. At the 1% level it gives 0.19156 against a
+simulated 0.0101.</p>
+
+<h2>How much signal a modulation buys</h2>
+
+<p>Now put a ripple in. Let the length distribution be a smooth baseline \(b_k\) multiplied by
+\(1 + A\cos(2\pi k/P)\), with \(N\) fragments in the window. The modulation shifts the mean of the
+transform at the matching frequency, and the ordinate there becomes non-central with</p>
+
+$$ \delta = \frac{A^2 N}{4}\,\eta\,\ell . $$
+
+<p>The two efficiency factors are the interesting part. The first,
+\(\eta = \left(\sum_k \sqrt{b_k}\right)^2 / m\), is a Cauchy&ndash;Schwarz penalty for a baseline that
+is not flat: fragments piled up near 167&nbsp;bp carry less information about a ripple spread across
+the whole window than the same fragments spread evenly would. For a realistic mononucleosomal
+baseline it costs about 4.5%, \(\eta = 0.9552\).</p>
+
+<p>The second is avoidable, and larger. A discrete transform of an 81-bin window only has ordinates
+at periods \(m/j\), and \(81/10.4 = 7.788\) is not an integer. The true frequency falls between
+ordinate 8 and ordinate 7, and the power that misses leaks into its neighbours:</p>
+
+$$ \ell = \frac{\left| \sum_k \sqrt{b_k}\, e^{2\pi i k (1/P - f/m)} \right|^2}{\left( \sum_k \sqrt{b_k} \right)^2} = 0.8769 .$$
+
+<p>Twelve per cent of the signal, thrown away by a choice of window that nobody thinks of as a
+choice. A window whose length makes \(m/P\) nearly integral &mdash; 83&nbsp;bp, or 104 &mdash; gets
+most of it back, at no cost in reads. My first pass at this used the naive expression without
+\(\ell\) and overpredicted the simulated ordinate by 15% at three separate settings; the
+discrepancy was what pointed at the leakage.</p>
+
+<h2>The depth you actually need</h2>
+
+<p>Detection needs \(\delta\) large enough that the signal ordinate beats the largest of the other
+39. Calibrating against simulation &mdash; requiring both that Fisher's test reject and that the peak
+land on the right ordinate &mdash; 80% power needs \(\delta \approx 11.3\), which is</p>
+
+$$ N_{80} \;=\; \frac{45.1}{A^2\,\eta\,\ell} \;\approx\; \frac{54}{A^2}. $$
+
+<p>The formula is worth a moment's suspicion, so here it is against simulation at four amplitudes:</p>
+
+<table class="num">
+<tr><th>amplitude <i>A</i></th><th>predicted <i>N</i><sub>80</sub></th><th>simulated power</th></tr>
+<tr><td>1%</td><td class="mono">538,000</td><td class="mono">79.7%</td></tr>
+<tr><td>2%</td><td class="mono">135,000</td><td class="mono">79.6%</td></tr>
+<tr><td>5%</td><td class="mono">21,500</td><td class="mono">80.1%</td></tr>
+<tr><td>10%</td><td class="mono">5,380</td><td class="mono">80.2%</td></tr>
+</table>
+
+<p>These numbers are smaller than I expected them to be. A 2% ripple is visible, at 80% power, in
+135,000 fragments &mdash; a fraction of what a shallow NIPT library already yields. Detecting helical
+periodicity is not a deep-sequencing problem. It stopped being one some time ago, and the literature's
+habit of reaching for high coverage to see it is a habit rather than a requirement.</p>
+
+<h2>Where the depth does go</h2>
+
+<p>Detection was never the real task, though. What a study usually wants is whether the amplitude
+differs between two groups. Inverting the non-centrality gives an estimator,
+\(\hat{A}^2 = 4(I_f - 1)/(N\eta\ell)\), whose spread follows from the Rice distribution:</p>
+
+$$ \operatorname{sd}(\hat{A}) \approx \sqrt{\frac{2}{N \eta \ell}}, $$
+
+<p>independent of \(A\) itself. Simulation agrees closely &mdash; at \(N = 10^5\), 0.0049 predicted
+against 0.0052 observed; at \(10^6\), 0.0015 against 0.0016; at \(10^7\), 0.0005 against 0.0005.</p>
+
+<p>And this is where the argument turns. That technical standard deviation is only one term. Samples
+also differ from each other for reasons that have nothing to do with counting &mdash; fetal fraction,
+nuclease activity, time to centrifugation &mdash; and those add in quadrature. With 100 samples per
+group, the smallest amplitude difference detectable at 80% power is
+\(2.80\sqrt{\sigma^2_{\text{tech}} + \sigma^2_{\text{bio}}}/\sqrt{n}\):</p>
+
+<table class="num">
+<tr><th>depth per sample</th><th>&sigma;<sub>bio</sub> = 0</th><th>0.005</th><th>0.010</th></tr>
+<tr><td class="mono">10<sup>5</sup></td><td class="mono">0.0014</td><td class="mono">0.0020</td><td class="mono">0.0031</td></tr>
+<tr><td class="mono">10<sup>6</sup></td><td class="mono">0.0004</td><td class="mono">0.0015</td><td class="mono">0.0028</td></tr>
+<tr><td class="mono">10<sup>7</sup></td><td class="mono">0.0001</td><td class="mono">0.0014</td><td class="mono">0.0028</td></tr>
+</table>
+
+<p>Read the last two columns down. Once biological variation reaches half a per cent &mdash; and
+between individuals it is unlikely to be less &mdash; a hundredfold increase in depth moves the
+detectable difference from 0.0020 to 0.0014. Ten million fragments per sample buys essentially
+nothing over one million, and nothing whatsoever over ten million.</p>
+
+<div class="callout">
+<p>The resolution of an amplitude comparison is set by how many people were sequenced, not by how
+deeply. Depth saturates against biology at a point most designs have already passed, and the budget
+after that belongs to the cohort.</p>
+</div>
+
+<p>None of this is specific to the helical period. The same three factors &mdash; an exponential
+null that does not shrink, a geometry penalty for a peaked baseline, and a leakage penalty for a
+badly chosen window &mdash; apply to any periodic structure read off a count histogram, the
+nucleosomal repeat included. The arithmetic is cheap and it is worth doing before the sequencing
+rather than after.</p>
+      <div class="pager"><a href="specialists-still-win.html">Previous<small>What ROC-AUC Measures, and What Negative Sampling Does to It</small></a></div>
+    </main>
+  </div>
+
+  <footer>
+    <div>
+      <a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i> Scholar</a>
+      <a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i> ORCID</a>
+      <a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+    <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+
+
+  <script>
+    (function(){
+      var b=document.getElementById('theme-toggle'); if(!b) return;
+      function icon(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+        b.innerHTML=d?'<i class="fa-solid fa-moon"></i>':'<i class="fa-solid fa-sun"></i>';}
+      icon();
+      b.addEventListener('click',function(){
+        var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',d);
+        try{localStorage.setItem('theme',d);}catch(e){}
+        icon();
+      });
+    })();
+  </script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+<script>var PERIOD = {"K":0.8376227509479582,"eta":0.9552321212853183,"leak":0.8768787525914538,"c80":11.2762451171875,"gcrit":0.15738274491282894,"m":81,"M":40,"f":8,"P":10.4,"b":[0.0034100528581906334,0.0035963777317997757,0.0037883820529468815,0.003985978491975194,0.004189070150740086,0.004397551808275767,0.004611311245543101,0.004830230623094835,0.005054187882205674,0.005283058137037474,0.005516715022838229,0.005755031963100794,0.005997883317125178,0.0062451453686236825,0.006496697115961388,0.006752420825406182,0.007012202310430989,0.007275930902710212,0.007543499084009168,0.007814801752687088,0.008089735104007272,0.008368195109835656,0.008650075590550907,0.008935265880000202,0.009223648093005462,0.009515094014121312,0.009809461635912151,0.01010659138477426,0.010406302082084245,0.010708386697997343,0.011012607964326756,0.011318693921380699,0.011626333481188153,0.011935172095982728,0.012244807625921084,0.01255478650358888,0.012864600294715199,0.013173682754525065,0.013481407477191166,0.013787086231819394,0.014089968072279458,0.01438923929997775,0.014684024348418024,0.014973387646208746,0.015256336501204877,0.015531825032915116,0.015798759163406922,0.016056002658986535,0.016302384196241335,0.016536705406959763,0.016757749837365013,0.01696429273840385,0.01715511158591802,0.01732899721278753,0.017484765419954258,0.017621268919971265,0.017737409455706624,0.017832149928349948,0.017904526363166157,0.017953659538701313,0.017978766105495217,0.017979169023857027,0.01795430715690683,0.017903743864803465,0.01782717445872505,0.017724432388535265,0.017595494055887,0.0174404821644604,0.017259667540732212,0.017053469381713753,0.01682245391003331,0.0165673314411105,0.016288951891502958,0.015988298781327147,0.015666481806507156,0.015324728078051277,0.014964372145194138,0.01458684493671095,0.014193661769699736,0.013786409587383157,0.013366733596810705],"L":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180]};</script>
+
+<script>
+(function () {
+  "use strict";
+  var P = window.PERIOD, m = P.m, M = P.M, b = P.b, L = P.L;
+  var S = document.getElementById("f-pg"); if (!S) return;
+  var A_ = S.querySelector("#pg-a"), B_ = S.querySelector("#pg-b");
+  var sN = S.querySelector("#pgN"), sA = S.querySelector("#pgA");
+  var oN = S.querySelector("#pgNv"), oA = S.querySelector("#pgAv");
+  var NS = "http://www.w3.org/2000/svg";
+  function mk(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function txt(p, x, y, s, o) {
+    var e = mk("text", {x: x, y: y, "font-size": (o && o.fs) || 11, fill: "currentColor",
+      "fill-opacity": (o && o.op) || .62, "text-anchor": (o && o.an) || "start"});
+    if (o && o.w) e.setAttribute("font-weight", o.w);
+    e.textContent = s; p.appendChild(e); return e;
+  }
+  function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  function draw() {
+    var N = Math.pow(10, +sN.value), A = +sA.value / 100;
+    oN.textContent = N >= 1e6 ? (N / 1e6).toFixed(N < 1e7 ? 2 : 1) + "M" : Math.round(N / 1e3) + "k";
+    oA.textContent = (A * 100).toFixed(2) + "%";
+
+    var p = [], tot = 0, i, th;
+    for (i = 0; i < m; i++) { th = 2 * Math.PI * L[i] / P.P; p.push(b[i] * (1 + A * Math.cos(th))); tot += p[i]; }
+    var x = [];
+    for (i = 0; i < m; i++) { var lam = N * b[i], obs = N * p[i] / tot;
+      x.push((obs + Math.sqrt(obs) * gauss() - lam) / Math.sqrt(lam)); }
+    var I = [], sum = 0, mx = 0, at = 0;
+    for (var j = 1; j <= M; j++) { var re = 0, im = 0;
+      for (i = 0; i < m; i++) { var a2 = 2 * Math.PI * j * i / m; re += x[i] * Math.cos(a2); im -= x[i] * Math.sin(a2); }
+      var v = (re * re + im * im) / m; I.push(v); sum += v; if (v > mx) { mx = v; at = j; } }
+    var g = mx / sum, hit = g > P.gcrit && at === P.f;
+    var thr = P.gcrit * sum;
+
+    while (A_.firstChild) A_.removeChild(A_.firstChild);
+    while (B_.firstChild) B_.removeChild(B_.firstChild);
+    var x0 = 48, x1 = 648, y0 = 32, y1 = 178, top = Math.max(mx, thr) * 1.14;
+    txt(A_, 14, y0 - 12, "a", {fs: 13, w: 700, op: .95});
+    A_.appendChild(mk("line", {x1: x0, y1: y1, x2: x1, y2: y1, stroke: "currentColor", "stroke-opacity": .5, "stroke-width": 1}));
+    A_.appendChild(mk("line", {x1: x0, y1: y0, x2: x0, y2: y1, stroke: "currentColor", "stroke-opacity": .5, "stroke-width": 1}));
+    for (var t = 0; t <= 2; t++) { var vv = top * t / 2, yy = y1 - (vv / top) * (y1 - y0);
+      A_.appendChild(mk("line", {x1: x0 - 4, y1: yy, x2: x0, y2: yy, stroke: "currentColor", "stroke-opacity": .5}));
+      txt(A_, x0 - 7, yy + 3.5, vv >= 100 ? Math.round(vv) : vv.toFixed(1), {an: "end", fs: 10}); }
+    var bw = (x1 - x0) / M;
+    for (j = 0; j < M; j++) { var h = (I[j] / top) * (y1 - y0);
+      A_.appendChild(mk("rect", {x: x0 + j * bw + bw * .17, y: y1 - h, width: bw * .66, height: Math.max(h, .4),
+        fill: (j + 1 === P.f) ? "#c0714f" : "currentColor", "fill-opacity": (j + 1 === P.f) ? .95 : .3})); }
+    A_.appendChild(mk("line", {x1: x0, y1: y1 - (thr / top) * (y1 - y0), x2: x1, y2: y1 - (thr / top) * (y1 - y0),
+      stroke: "currentColor", "stroke-width": 1.2, "stroke-dasharray": "5 4", "stroke-opacity": .75}));
+    txt(A_, x1, y1 - (thr / top) * (y1 - y0) - 5, "Fisher threshold, \u03b1 = 0.05", {an: "end", fs: 10.5});
+    txt(A_, x0 + (P.f - .5) * bw, y1 + 14, "10.4 bp", {an: "middle", fs: 10.5, op: .9});
+    txt(A_, (x0 + x1) / 2, y1 + 31, "period (bp), shorter to the right", {an: "middle", fs: 10.5});
+    txt(A_, 14, (y0 + y1) / 2, "power", {fs: 10.5}).setAttribute(
+      "transform", "rotate(-90 14 " + ((y0 + y1) / 2) + ")");
+    txt(A_, x0 + 6, y0 - 6, hit ? "detected (g = " + g.toFixed(3) + ")" : "not detected (g = " + g.toFixed(3) + ")",
+      {fs: 11.5, w: 600, op: .95}).setAttribute("fill", hit ? "#c0714f" : "currentColor");
+
+    var X0 = 48, X1 = 648, Y0 = 252, Y1 = 396;
+    txt(B_, 14, Y0 - 12, "b", {fs: 13, w: 700, op: .95});
+    B_.appendChild(mk("line", {x1: X0, y1: Y1, x2: X1, y2: Y1, stroke: "currentColor", "stroke-opacity": .5}));
+    B_.appendChild(mk("line", {x1: X0, y1: Y0, x2: X0, y2: Y1, stroke: "currentColor", "stroke-opacity": .5}));
+    var la0 = Math.log10(0.002), la1 = Math.log10(0.14);
+    var ln0 = 3, ln1 = 9;
+    function px(a) { return X0 + (Math.log10(a) - la0) / (la1 - la0) * (X1 - X0); }
+    function py(n) { return Y1 - (Math.log10(n) - ln0) / (ln1 - ln0) * (Y1 - Y0); }
+    var d = "", k;
+    for (k = 0; k <= 60; k++) { var aa = Math.pow(10, la0 + (la1 - la0) * k / 60);
+      d += (k ? "L" : "M") + px(aa).toFixed(1) + " " + py(4 * P.c80 / (aa * aa * P.K)).toFixed(1); }
+    B_.appendChild(mk("path", {d: d, fill: "none", stroke: "#52adc8", "stroke-width": 2.2}));
+    [[0.005, "0.5%"], [0.01, "1%"], [0.02, "2%"], [0.05, "5%"], [0.1, "10%"]].forEach(function (q) {
+      txt(B_, px(q[0]), Y1 + 14, q[1], {an: "middle", fs: 10.5}); });
+    [[1e4, "10k"], [1e6, "1M"], [1e8, "100M"]].forEach(function (q) {
+      txt(B_, X0 - 7, py(q[0]) + 3.5, q[1], {an: "end", fs: 10}); });
+    txt(B_, (X0 + X1) / 2, Y1 + 31, "modulation amplitude A", {an: "middle", fs: 10.5});
+    txt(B_, 14, (Y0 + Y1) / 2, "fragments", {fs: 10.5}).setAttribute(
+      "transform", "rotate(-90 14 " + ((Y0 + Y1) / 2) + ")");
+    if (A > 0.002) {
+      var need = 4 * P.c80 / (A * A * P.K);
+      B_.appendChild(mk("circle", {cx: px(Math.min(A, 0.14)), cy: py(Math.min(Math.max(need, 1e3), 1e9)),
+        r: 4.5, fill: "#c0714f"}));
+      txt(B_, Math.min(px(Math.min(A, 0.14)) + 10, X1 - 150), py(Math.min(Math.max(need, 1e3), 1e9)) - 8,
+        "needs " + (need >= 1e6 ? (need / 1e6).toFixed(1) + "M" : Math.round(need / 1e3) + "k") + " at this amplitude",
+        {fs: 10.5, op: .85});
+    }
+    S.querySelector("#pgM").textContent = M;
+  }
+  sN.addEventListener("input", draw); sA.addEventListener("input", draw);
+  S.querySelector("#pgNew").addEventListener("click", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
