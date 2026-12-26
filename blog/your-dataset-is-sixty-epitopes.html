@@ -251,6 +251,23 @@
 
     /* Figures, set as a journal would: no frame, rule above the caption,
        numbered caption with a bold lead-in, controls in a quiet strip. */
+    /* Okabe-Ito, the colour-blind-safe palette set out in Nature Methods.
+       Light theme uses the deep pair for contrast on white; dark theme uses
+       the light pair of the same palette. Colour never carries meaning on
+       its own here: every series is labelled in the figure as well. */
+    :root { --fig-a:#0072B2; --fig-b:#D55E00; --fig-mute:#8a9298 }
+    html[data-theme="dark"] { --fig-a:#56B4E9; --fig-b:#E69F00; --fig-mute:#79838a }
+    svg .sa { stroke:var(--fig-a) }  svg .fa { fill:var(--fig-a) }
+    svg .sb { stroke:var(--fig-b) }  svg .fb { fill:var(--fig-b) }
+    svg .sm { stroke:var(--fig-mute) } svg .fm { fill:var(--fig-mute) }
+    svg .axis { stroke:var(--border); stroke-width:1.2 }
+    /* The index thumbnails sit in a white panel in both themes, matching the
+       publications page, so they keep the deep pair whatever the theme. */
+    .post .thumb svg .sa { stroke:#0072B2 }  .post .thumb svg .fa { fill:#0072B2 }
+    .post .thumb svg .sb { stroke:#D55E00 }  .post .thumb svg .fb { fill:#D55E00 }
+    .post .thumb svg .sm { stroke:#8a9298 }  .post .thumb svg .fm { fill:#8a9298 }
+    .post .thumb svg .axis { stroke:#cdd4d8 }
+    html[data-theme="dark"] svg .axis { stroke:#39414a }
     .fig { margin:2.1rem 0; padding:0 }
     .fig svg { width:100%; height:auto; display:block; color:var(--text) }
     .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
@@ -290,7 +307,6 @@
       { border-color:#2c3238; color:#aab1b7 }
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
-    html[data-theme="dark"] .post .thumb { border-color:#2c3238; background:#20252a }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
@@ -508,6 +524,10 @@ and it is why reported numbers dropped when they adopted it.</p>
 <script>
 (function () {
   "use strict";
+  function CSSV(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||null;}catch(e){return null;}}
+  function CA(){return CSSV("--fig-a")||"#0072B2";}
+  function CB(){return CSSV("--fig-b")||"#D55E00";}
+
   function el(id) { return document.getElementById(id); }
   function fmt(n) { return n.toLocaleString("en-US"); }
   var D = window.BLOGDATA;
@@ -537,7 +557,7 @@ and it is why reported numbers dropped when they adopted it.</p>
       if (r > 1 && r < counts.length && r % 2) continue;
       path += (path ? " L " : "M ") + X(r).toFixed(1) + " " + Y(Math.max(1,counts[r-1])).toFixed(1);
     }
-    el("hl-c").innerHTML = '<path d="'+path+'" fill="none" stroke="#52adc8" stroke-width="2.2"/>';
+    el("hl-c").innerHTML = '<path d="'+path+'" fill="none" stroke=CA() stroke-width="2.2"/>';
 
     var ax = '<line x1="'+P.l+'" y1="'+P.b+'" x2="'+P.r+'" y2="'+P.b+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
     ax += '<line x1="'+P.l+'" y1="'+P.b+'" x2="'+P.l+'" y2="'+P.t+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
@@ -555,9 +575,9 @@ and it is why reported numbers dropped when they adopted it.</p>
     ax += '<text x="18" y="'+((P.t+P.b)/2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6" text-anchor="middle" transform="rotate(-90 18 '+((P.t+P.b)/2)+')">rows in the training set</text>';
     el("hl-ax").innerHTML = ax;
 
-    var m = '<line x1="'+X(h)+'" y1="'+P.t+'" x2="'+X(h)+'" y2="'+P.b+'" stroke="#c0714f" stroke-width="2" stroke-dasharray="5 4"/>';
-    m += '<rect x="'+P.l+'" y="'+P.t+'" width="'+(X(h)-P.l)+'" height="'+(P.b-P.t)+'" fill="#c0714f" fill-opacity=".07"/>';
-    m += '<text x="'+(X(h)+7)+'" y="'+(P.t+14)+'" font-size="12.5" fill="#c0714f" font-weight="600">'+h.toFixed(1)+'</text>';
+    var m = '<line x1="'+X(h)+'" y1="'+P.t+'" x2="'+X(h)+'" y2="'+P.b+'" stroke=CB() stroke-width="2" stroke-dasharray="5 4"/>';
+    m += '<rect x="'+P.l+'" y="'+P.t+'" width="'+(X(h)-P.l)+'" height="'+(P.b-P.t)+'" fill=CB() fill-opacity=".07"/>';
+    m += '<text x="'+(X(h)+7)+'" y="'+(P.t+14)+'" font-size="12.5" fill=CB() font-weight="600">'+h.toFixed(1)+'</text>';
     el("hl-m").innerHTML = m;
 
     el("hillVal").textContent = h.toFixed(1);

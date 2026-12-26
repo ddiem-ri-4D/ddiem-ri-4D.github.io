@@ -251,6 +251,23 @@
 
     /* Figures, set as a journal would: no frame, rule above the caption,
        numbered caption with a bold lead-in, controls in a quiet strip. */
+    /* Okabe-Ito, the colour-blind-safe palette set out in Nature Methods.
+       Light theme uses the deep pair for contrast on white; dark theme uses
+       the light pair of the same palette. Colour never carries meaning on
+       its own here: every series is labelled in the figure as well. */
+    :root { --fig-a:#0072B2; --fig-b:#D55E00; --fig-mute:#8a9298 }
+    html[data-theme="dark"] { --fig-a:#56B4E9; --fig-b:#E69F00; --fig-mute:#79838a }
+    svg .sa { stroke:var(--fig-a) }  svg .fa { fill:var(--fig-a) }
+    svg .sb { stroke:var(--fig-b) }  svg .fb { fill:var(--fig-b) }
+    svg .sm { stroke:var(--fig-mute) } svg .fm { fill:var(--fig-mute) }
+    svg .axis { stroke:var(--border); stroke-width:1.2 }
+    /* The index thumbnails sit in a white panel in both themes, matching the
+       publications page, so they keep the deep pair whatever the theme. */
+    .post .thumb svg .sa { stroke:#0072B2 }  .post .thumb svg .fa { fill:#0072B2 }
+    .post .thumb svg .sb { stroke:#D55E00 }  .post .thumb svg .fb { fill:#D55E00 }
+    .post .thumb svg .sm { stroke:#8a9298 }  .post .thumb svg .fm { fill:#8a9298 }
+    .post .thumb svg .axis { stroke:#cdd4d8 }
+    html[data-theme="dark"] svg .axis { stroke:#39414a }
     .fig { margin:2.1rem 0; padding:0 }
     .fig svg { width:100%; height:auto; display:block; color:var(--text) }
     .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
@@ -290,7 +307,6 @@
       { border-color:#2c3238; color:#aab1b7 }
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
-    html[data-theme="dark"] .post .thumb { border-color:#2c3238; background:#20252a }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
@@ -531,6 +547,10 @@ in spending a small number of informative SNPs to pin down the offset that the l
 <script>
 (function () {
   "use strict";
+  function CSSV(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||null;}catch(e){return null;}}
+  function CA(){return CSSV("--fig-a")||"#0072B2";}
+  function CB(){return CSSV("--fig-b")||"#D55E00";}
+
   var D = window.FFDATA; if (!D) return;
   var S = document.getElementById("f-ff"); if (!S) return;
   var L = D.L, g = D.g, h = D.h, f0 = D.f0, I1 = D.I1, m = L.length;
@@ -574,11 +594,11 @@ in spending a small number of informative SNPs to pin down the offset that the l
       d += "L" + X(hi) + " " + y1 + "Z";
       A_.appendChild(mk("path", {d: d, fill: col, "fill-opacity": opa, stroke: col, "stroke-width": 1.8}));
     }
-    band(h, "#52adc8", .17); band(g, "#c0714f", .17);
+    band(h, CA(), .17); band(g, CB(), .17);
     A_.appendChild(mk("line", {x1: X(t), y1: y0 - 2, x2: X(t), y2: y1, stroke: "currentColor",
       "stroke-width": 1.3, "stroke-dasharray": "5 4", "stroke-opacity": .8}));
     txt(A_, X(t) + 5, y0 + 9, "cut " + t + " bp", {fs: 10.5, op: .85});
-    [[143, "fetal", "#c0714f"], [167, "maternal", "#52adc8"]].forEach(function (u) {
+    [[143, "fetal", CB()], [167, "maternal", CA()]].forEach(function (u) {
       txt(A_, X(u[0]), Y(top) + 2, u[1], {an: "middle", fs: 11, w: 600, fill: u[2], op: .95}); });
     [100, 150, 200, 250, 300].forEach(function (v) { txt(A_, X(v), y1 + 14, v, {an: "middle", fs: 10.5}); });
     txt(A_, (x0 + x1) / 2, y1 + 31, "fragment length (bp)", {an: "middle", fs: 10.5});
@@ -596,16 +616,16 @@ in spending a small number of informative SNPs to pin down the offset that the l
     var d1 = "", k2;
     for (k2 = 0; k2 <= 60; k2++) { var nn = Math.pow(10, n0 + (n1 - n0) * k2 / 60);
       d1 += (k2 ? "L" : "M") + PX(nn).toFixed(1) + " " + PY(1 / Math.sqrt(nn * I1)).toFixed(1); }
-    B_.appendChild(mk("path", {d: d1, fill: "none", stroke: "#52adc8", "stroke-width": 2.2}));
-    txt(B_, PX(3e7), PY(1 / Math.sqrt(3e7 * I1)) - 9, "sampling sd", {an: "middle", fs: 10.5, fill: "#52adc8", op: .95});
+    B_.appendChild(mk("path", {d: d1, fill: "none", stroke: CA(), "stroke-width": 2.2}));
+    txt(B_, PX(3e7), PY(1 / Math.sqrt(3e7 * I1)) - 9, "sampling sd", {an: "middle", fs: 10.5, fill: CA(), op: .95});
     if (bias > 0) {
       B_.appendChild(mk("line", {x1: X0, y1: PY(bias), x2: X1, y2: PY(bias),
-        stroke: "#c0714f", "stroke-width": 2.2}));
+        stroke: CB(), "stroke-width": 2.2}));
       txt(B_, X0 + 6, PY(bias) - 8, "bias from a " + dlt.toFixed(1) + " bp model error",
-        {fs: 10.5, fill: "#c0714f", op: .95});
+        {fs: 10.5, fill: CB(), op: .95});
       var Nx = 1 / (I1 * bias * bias);
       if (Nx > 1e3 && Nx < 1e9) {
-        B_.appendChild(mk("circle", {cx: PX(Nx), cy: PY(bias), r: 4.5, fill: "#c0714f"}));
+        B_.appendChild(mk("circle", {cx: PX(Nx), cy: PY(bias), r: 4.5, fill: CB()}));
         txt(B_, Math.min(PX(Nx) + 10, X1 - 200), PY(bias) + 16,
           "they are equal at " + (Nx >= 1e6 ? (Nx / 1e6).toFixed(1) + "M" : Math.round(Nx / 1e3) + "k") + " fragments",
           {fs: 10.5, op: .85});
