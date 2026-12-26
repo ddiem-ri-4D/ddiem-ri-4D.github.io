@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Cramér–Rao Bound for Length-Based Fetal Fraction · Pham Nguyen My Diem</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+    :root {
+      --text: #494e52;
+      --muted: #7a8288;
+      --link: #2f7f93;
+      --border: #f2f3f3;
+      --bg: #fff;
+      --accent: #52adc8;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- top nav ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 10;
+    }
+    .masthead nav {
+      max-width: 1180px; margin: 0 auto; padding: .9rem 1.5rem;
+      display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap;
+    }
+    .masthead .site-title { font-weight: 700; color: var(--text); margin-right: auto; }
+    .masthead a { color: var(--text); font-size: 1rem; }
+    .masthead a:hover { color: var(--link); text-decoration: none; }
+
+    /* ---------- layout ---------- */
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.5rem 1rem;
+      display: grid; grid-template-columns: 270px 1fr; gap: 3rem;
+    }
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; gap: 1.5rem; }
+      .sidebar { position: static !important; text-align: center; }
+      .sidebar ul { display: inline-block; text-align: left; }
+    }
+
+    /* ---------- sidebar ---------- */
+    .sidebar { position: sticky; top: 5rem; align-self: start; font-size: 1rem; }
+    .sidebar img.avatar {
+      width: 170px; height: 170px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #e5e7e8; padding: 4px; background: #fff;
+    }
+    .sidebar h3 { margin: .8rem 0 .2rem; font-size: 1.3rem; color: #313639; }
+    .sidebar .bio { color: var(--muted); margin: 0 0 .8rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin: .35rem 0; }
+    .sidebar li i { width: 1.3rem; text-align: center; color: var(--muted); margin-right: .35rem; }
+    .sidebar li a { color: var(--text); }
+    .sidebar li a:hover { color: var(--link); }
+
+    /* ---------- main ---------- */
+    main h1 { font-size: 2rem; margin: 0 0 1rem; color: #313639; }
+    main h2 {
+      font-size: 1.35rem; margin: 2.4rem 0 1rem; padding-bottom: .4rem;
+      border-bottom: 1px solid #e5e7e8; color: #313639;
+    }
+    main h3.year { font-size: 1.05rem; color: var(--muted); margin: 1.6rem 0 .6rem; }
+    main p { margin: 0 0 1rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: .82rem; padding: .15rem .65rem; border-radius: 999px;
+      background: #eef7fa; color: #2f7f93; border: 1px solid #d6edf3;
+    }
+
+    /* publications */
+    .pub { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; margin: 0 0 1.5rem; }
+    .pub .teaser {
+      height: 96px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: .95rem; text-align: center; padding: .5rem; line-height: 1.2;
+    }
+    .pub .title { font-weight: 700; color: #313639; }
+    .pub .authors, .pub .venue { font-size: 1rem; }
+    .pub .venue { color: #313639; font-style: italic; font-weight: 700; }
+    .pub .links { font-size: .95rem; margin-top: .15rem; }
+    .pub .links a + a::before { content: " | "; color: var(--muted); }
+    @media (max-width: 560px) {
+      .pub { grid-template-columns: 1fr; }
+      .pub .teaser { height: 64px; }
+    }
+    .t-tcr { background: linear-gradient(135deg, #3a7bd5, #52adc8); }
+    .t-mhc { background: linear-gradient(135deg, #6a5acd, #9d7fe0); }
+    .t-cfdna { background: linear-gradient(135deg, #e0607e, #f0a35e); }
+
+    /* timeline lists */
+    .item { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+    .item .what { font-weight: 600; color: #313639; }
+    .item .where { color: var(--muted); font-size: .92rem; }
+    .item .when { color: var(--muted); white-space: nowrap; font-size: .92rem; }
+    @media (max-width: 560px) { .item { flex-direction: column; gap: 0; } }
+
+    /* footer */
+    footer {
+      max-width: 1180px; margin: 3rem auto 0; padding: 1.4rem 1.5rem 2rem;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+    }
+    footer a { color: var(--muted); margin-right: 1rem; }
+
+    .interest { margin: 0 0 .7rem; }
+    .interest b { color:#313639; }
+    .bul { margin:.3rem 0 0; padding-left:1.1rem; font-size:.93rem; }
+    .bul li { margin:.15rem 0; }
+    .item { flex-wrap: nowrap; }
+    .sub { font-size:1.05rem; color:#313639; margin:1.6rem 0 .7rem; }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; color:#fff; background:#7a8288; border-radius:3px; padding:0 .35rem; margin-right:.4rem; vertical-align:1px; }
+    .skills { display:grid; grid-template-columns: 200px 1fr; gap:.4rem 1rem; font-size:1rem; }
+    .skills dt { font-weight:600; color:#313639; }
+    .skills dd { margin:0; }
+    @media (max-width:560px){ .skills{grid-template-columns:1fr;} .skills dd{margin-bottom:.5rem;} }
+    .t-neo { background: linear-gradient(135deg, #2e9e7a, #6cc4a1); }
+    .t-gdm { background: linear-gradient(135deg, #d0567a, #b06ad9); }
+
+    .thumb { display:flex; align-items:center; justify-content:center; height:120px; border:1px solid #e5e7e8; border-radius:6px; background:#fff; overflow:hidden; padding:4px; }
+    .thumb img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+    .thumb:hover { border-color:#52adc8; }
+    .pub { grid-template-columns: 190px 1fr !important; }
+    @media (max-width:560px){ .pub{grid-template-columns:1fr !important;} .thumb{height:160px;} }
+
+    /* ---- publication cards v2 ---- */
+    .pub { grid-template-columns: 230px 1fr !important; gap: 1.4rem !important; align-items: center;
+           padding: 1.1rem 0; margin: 0 !important; border-bottom: 1px solid #eef0f1; }
+    .pub:last-of-type { border-bottom: none; }
+    .thumb { height: 150px !important; background: #fafbfb !important; border: 1px solid #e5e7e8; border-radius: 8px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: box-shadow .15s, transform .15s; padding: 6px !important; }
+    .thumb:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+    .pub .title { font-size: 1.05rem; line-height: 1.4; margin-bottom: .25rem; }
+    .pub .authors { color: #5b6268; margin-bottom: .15rem; }
+    .pub .venue { font-style: normal !important; font-weight: 700 !important; color: #2f7f93 !important; }
+    .pub .venue .note { font-weight: 400; color: var(--muted); }
+    .pub .links { margin-top: .5rem !important; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pub .links a + a::before { content: none !important; }
+    .pub .links a { font-size: .82rem; padding: .12rem .7rem; border: 1px solid #c9dfe5; border-radius: 4px;
+                    color: #2f7f93; background: #fff; text-decoration: none; }
+    .pub .links a:hover { background: #2f7f93; color: #fff; border-color: #2f7f93; }
+    .sub { font-weight: 700; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em;
+           font-size: .85rem !important; margin: 2rem 0 .2rem !important; }
+    @media (max-width:640px){ .pub{grid-template-columns:1fr !important;} .thumb{height:190px !important;} }
+    .pub .title a { color: #313639; } .pub .title a:hover { color: #2f7f93; text-decoration: none; }
+
+    /* sidebar icon brand colors + hanging indent */
+    .sidebar li { display: flex; align-items: flex-start; }
+    .sidebar li a { display: flex; align-items: flex-start; }
+    .sidebar li i { flex: 0 0 1.3rem; margin-top: .25rem; }
+    .sidebar .fa-location-dot { color: var(--muted) !important; }
+    .sidebar .fa-building-columns { color: var(--muted) !important; }
+    .sidebar .fa-envelope { color: var(--muted) !important; }
+    .sidebar .fa-google-scholar { color: #4285F4 !important; }
+    .sidebar .fa-orcid { color: #A6CE39 !important; }
+    .sidebar .fa-github { color: #181717 !important; }
+    .sidebar .fa-linkedin { color: #0A66C2 !important; }
+    .sidebar .fa-file-lines { color: #E5252A !important; }
+
+    /* ---------- theme toggle + dark mode ---------- */
+    .theme-btn { background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--text);
+                 padding: .2rem .45rem; border-radius: 6px; line-height: 1; }
+    .theme-btn:hover { background: rgba(127,127,127,.15); }
+    html[data-theme="dark"] body { background: #1b1f23; color: #c9ced3; }
+    html[data-theme="dark"] .masthead { background: rgba(27,31,35,.96); border-color: #2c3238; }
+    html[data-theme="dark"] .masthead a, html[data-theme="dark"] .theme-btn,
+    html[data-theme="dark"] .sidebar li a { color: #d4d8dc; }
+    html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] .sidebar h3,
+    html[data-theme="dark"] .pub .title, html[data-theme="dark"] .pub .title a,
+    html[data-theme="dark"] .pubpage .auth b, html[data-theme="dark"] .pub .authors b, html[data-theme="dark"] main b { color: #eef0f2; }
+    html[data-theme="dark"] main h2 { border-color: #2c3238; }
+    html[data-theme="dark"] a { color: #6cc4dc; }
+    html[data-theme="dark"] .pub { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .authors, html[data-theme="dark"] .pubpage .auth { color: #aab1b7; }
+    html[data-theme="dark"] .pub .venue { color: #6cc4dc !important; }
+    html[data-theme="dark"] .thumb, html[data-theme="dark"] .pubpage .figbox { border-color: #2c3238; }
+    html[data-theme="dark"] .pub .links a, html[data-theme="dark"] .pubpage .btns a, html[data-theme="dark"] .pubpage summary {
+      background: transparent; border-color: #3a5560; color: #6cc4dc; }
+    html[data-theme="dark"] .pub .links a:hover, html[data-theme="dark"] .pubpage .btns a:hover, html[data-theme="dark"] .pubpage summary:hover {
+      background: #2f7f93; color: #fff; }
+    html[data-theme="dark"] .pubpage pre { background: #22272c; border-color: #2c3238; color: #c9ced3; }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager > *:first-child { border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar img.avatar { background: #1b1f23; border-color: #2c3238; }
+    html[data-theme="dark"] .sidebar .fa-github { color: #e6e6e6 !important; }
+    html[data-theme="dark"] footer { border-color: #2c3238; }
+  </style>
+
+  <style>
+    .masthead a.here { color: var(--accent) }
+    main h1.blogtitle { font-size:2.3rem; font-weight:700; letter-spacing:-.021em;
+      line-height:1.16; margin:0 0 .3rem }
+    .blog-intro { color:var(--muted); margin:0 0 1.8rem; font-size:1.02rem; max-width:40rem; line-height:1.6 }
+    .filters { display:flex; flex-wrap:wrap; gap:.4rem; margin:0 0 1.7rem; padding-bottom:1.1rem;
+      border-bottom:1px solid var(--border) }
+    .filters button { font:inherit; font-size:.82rem; cursor:pointer; padding:.22rem .65rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .filters button:hover { border-color:var(--accent); color:var(--accent) }
+    .filters button[aria-pressed="true"] { background:var(--link); border-color:var(--link); color:#fff }
+    .post { display:flex; gap:1rem; padding:1.15rem 0; border-bottom:1px solid var(--border) }
+    .post .num { color:var(--muted); font-size:.82rem; min-width:1.7rem; padding-top:.3rem;
+      font-variant-numeric:tabular-nums }
+    .post .ptitle { font-weight:600; font-size:1.17rem; line-height:1.32; letter-spacing:-.008em }
+    .post .ptitle a { text-decoration:none }
+    .post .ptitle a:hover { text-decoration:underline }
+    .post .meta, .postmeta { color:var(--muted); font-size:.83rem; margin-top:.28rem }
+    .post .dek { font-size:.95rem; margin-top:.42rem; line-height:1.62 }
+    .post .ptags { margin-top:.5rem; display:flex; gap:.35rem; flex-wrap:wrap }
+    .post .ptags span { font-size:.73rem; padding:.1rem .45rem; border-radius:2px;
+      background:var(--border); color:var(--muted) }
+
+    .article { max-width:41rem; font-size:1.045rem; line-height:1.72 }
+    .article h1 { font-size:2.45rem; font-weight:700; letter-spacing:-.023em; line-height:1.14;
+      margin:0 0 .35rem }
+    .article .postmeta { margin:0 0 1.9rem; font-size:.85rem }
+    .article .lede { font-size:1.14rem; line-height:1.62; color:var(--text); margin:0 0 1.7rem }
+    .article h2 { margin:2.5rem 0 .85rem; font-size:1.42rem; font-weight:600; letter-spacing:-.012em;
+      line-height:1.3; padding:0; border:none }
+    .article h3 { margin:1.8rem 0 .55rem; font-size:1.1rem; font-weight:600 }
+    .article p { margin:0 0 1.15rem }
+    .article ul, .article ol { margin:0 0 1.15rem; padding-left:1.35rem }
+    .article li { margin:.35rem 0 }
+    .article .callout { border-left:3px solid var(--accent); background:rgba(82,173,200,.07);
+      padding:.85rem 1.05rem; margin:1.7rem 0; font-size:1rem; border-radius:0 3px 3px 0 }
+    .article .callout p:last-child { margin-bottom:0 }
+    .article code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.87em;
+      background:var(--border); padding:.1rem .3rem; border-radius:2px }
+    .article pre { background:var(--border); padding:.85rem 1rem; border-radius:3px; overflow-x:auto;
+      font-size:.85rem; line-height:1.55; margin:1.35rem 0 }
+    .article pre code { background:none; padding:0 }
+
+    /* Figures, set as a journal would: no frame, rule above the caption,
+       numbered caption with a bold lead-in, controls in a quiet strip. */
+    .fig { margin:2.1rem 0; padding:0 }
+    .fig svg { width:100%; height:auto; display:block; color:var(--text) }
+    .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+      margin:.5rem 0 0; font-size:.8rem; color:var(--muted) }
+    .fig .figctl label { font-size:.8rem; color:var(--muted) }
+    .fig .figctl input[type=range] { flex:1; min-width:150px; max-width:260px; accent-color:var(--link) }
+    .fig .figctl button { font:inherit; font-size:.76rem; cursor:pointer; padding:.1rem .5rem;
+      border-radius:2px; border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .fig .figctl button:hover { border-color:var(--accent); color:var(--accent) }
+    .fig .figctl button[aria-pressed="true"] { border-color:var(--link); color:var(--link) }
+    .fig figcaption { margin:.95rem 0 0; padding-top:.7rem; border-top:1px solid var(--border);
+      font-size:.855rem; line-height:1.62; color:var(--muted); text-align:left }
+    .fig figcaption b.fignum { color:var(--text); font-weight:700 }
+    .fig .readout { font-variant-numeric:tabular-nums }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+
+    .article table.num { border-collapse:collapse; margin:1.6rem 0; font-size:.9rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.38rem .65rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.81rem;
+      border-bottom:1.5px solid var(--border) }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+
+    .refs { margin-top:2.8rem; padding-top:1.2rem; border-top:1px solid var(--border); font-size:.88rem }
+    .refs h2 { border:none; margin:0 0 .7rem; font-size:1.08rem; padding:0 }
+    .refs ol { padding-left:1.25rem; color:var(--muted) }
+    .refs li { margin:.45rem 0; line-height:1.6 }
+    .katex { font-size:1.03em }
+    .katex-display { margin:1.5rem 0; overflow-x:auto; overflow-y:hidden; padding:.2rem 0 }
+
+    html[data-theme="dark"] .filters, html[data-theme="dark"] .post,
+    html[data-theme="dark"] .refs, html[data-theme="dark"] .fig figcaption,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td
+      { border-color:#2c3238 }
+    html[data-theme="dark"] .filters button, html[data-theme="dark"] .fig .figctl button
+      { border-color:#2c3238; color:#aab1b7 }
+    html[data-theme="dark"] .post .ptags span, html[data-theme="dark"] .article code,
+    html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
+    html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
+    html[data-theme="dark"] .fig figcaption b.fignum { color:#eef0f2 }
+    @media (max-width:700px) {
+      .post { gap:.6rem } .post .num { display:none }
+      .article h1 { font-size:1.95rem } main h1.blogtitle { font-size:1.9rem }
+      .article { font-size:1rem }
+    }
+
+    .widget { border:1px solid var(--border); border-radius:4px; padding:.9rem 1rem 1rem; margin:1.6rem 0 }
+    .widget .wrow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.4rem }
+    .widget label { font-size:.85rem; color:var(--muted) }
+    .widget input[type=range] { flex:1; min-width:180px; accent-color:var(--link) }
+    .widget .wbtn { font:inherit; font-size:.78rem; cursor:pointer; padding:.15rem .6rem; border-radius:3px;
+      border:1px solid var(--border); background:transparent; color:var(--muted) }
+    .widget .wbtn:hover { border-color:var(--accent); color:var(--accent) }
+    .widget svg { width:100%; height:auto; display:block; color:var(--text) }
+    .widget .wnote { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted);
+      border-top:1px solid var(--border); padding-top:.55rem; margin-top:.3rem }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace }
+    .article table.num { border-collapse:collapse; margin:1.3rem 0; font-size:.88rem; width:100% }
+    .article table.num th, .article table.num td { text-align:right; padding:.32rem .6rem;
+      border-bottom:1px solid var(--border) }
+    .article table.num th:first-child, .article table.num td:first-child { text-align:left }
+    .article table.num th { font-weight:600; color:var(--muted); font-size:.8rem }
+    .article table.num td.mono { font-variant-numeric:tabular-nums }
+    html[data-theme="dark"] .widget, html[data-theme="dark"] .widget .wnote,
+    html[data-theme="dark"] .article table.num th, html[data-theme="dark"] .article table.num td { border-color:#2c3238 }
+  </style>
+
+</head>
+<body>
+
+<header class="masthead">
+    <nav>
+      <a class="site-title" href="../index.html">Pham Nguyen My Diem</a>
+      <a href="../index.html#publications">Publications</a>
+      <a href="../cv.pdf">CV</a>
+      <a href="index.html">Blog</a>
+      <button class="theme-btn" id="theme-toggle" title="toggle theme" aria-label="toggle theme"><i class="fa-solid fa-sun"></i></button>
+    </nav>
+  </header>
+
+  <div class="page">
+    <aside class="sidebar">
+      <img class="avatar" src="https://github.com/ddiem-ri-4D.png" alt="My-Diem Nguyen Pham" />
+      <h3>Pham Nguyen My Diem</h3>
+      <p class="bio">Senior Machine Learning Engineer<br/>AI for Bioinformatics</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i>Ho Chi Minh City, Vietnam</li>
+        <li><i class="fa-solid fa-building-columns"></i>Gene Solutions – Medical Genetics Institute</li>
+        <li><a href="mailto:mydiem1802@gmail.com"><i class="fa-solid fa-envelope"></i>Email</a></li>
+        <li><a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i>Google Scholar</a></li>
+        <li><a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+        <li><a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i>LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <main class="article">
+      <h1>The Cramér–Rao Bound for Length-Based Fetal Fraction</h1>
+      <div class="postmeta">December 2026 &middot; 5 min read &middot; Fisher information &middot; fetal fraction &middot; estimator efficiency</div>
+<p class="lede">Fetal fraction is estimated from fragment lengths because fetal cfDNA is shorter
+than maternal cfDNA. The two distributions have modes about 24&nbsp;bp apart, which sounds like
+plenty, until you notice that they overlap by 0.66. What that overlap costs, and what the usual
+estimator gives away on top of it, both have exact answers.</p>
+
+<h2>A mixture, and its information</h2>
+
+<p>The length of a fragment drawn at random from a sample with fetal fraction \(f\) has density</p>
+
+$$ p(\ell \mid f) = f\,g(\ell) + (1-f)\,h(\ell), $$
+
+<p>with \(g\) the fetal distribution and \(h\) the maternal one. Estimating \(f\) is estimating one
+mixing proportion, a problem with a standard treatment. The Fisher information carried by a single
+fragment is</p>
+
+$$ I(f) = \sum_{\ell} \frac{\big(g(\ell) - h(\ell)\big)^2}{f\,g(\ell) + (1-f)\,h(\ell)}, $$
+
+<p>and no unbiased estimator can beat \(\operatorname{sd}(\hat{f}) \ge 1/\sqrt{N I(f)}\).</p>
+
+<p>The shape of that expression is worth pausing on. The numerator is the squared difference between
+the two densities: lengths where fetal and maternal fragments are equally likely contribute nothing,
+however many fragments land there. The denominator is the density of what you actually observe, so a
+difference in a region almost no fragment visits is also worth little. Information comes from lengths
+that are both discriminating and populated, and those are two different things.</p>
+
+<p>For densities with the published modes and spreads, \(I(0.10) = 0.808\) per fragment. At a million
+fragments the bound is a standard deviation of 0.0011 &mdash; about a tenth of a percentage point on a
+fetal fraction of 10%. By the standards of the assay that is precise, and it is the reason length-based
+estimation is used at all.</p>
+
+
+<figure class="fig" id="f-ff">
+  <svg viewBox="0 0 680 452" role="img"
+       aria-label="Panel a, the fetal and maternal fragment-length densities overlapping, with a movable cut point. Panel b, on log axes, the sampling standard deviation falling as one over the square root of the number of fragments while the bias from a misspecified fetal density stays flat, the two crossing.">
+    <g id="ff-a"></g><g id="ff-b"></g>
+  </svg>
+  <div class="figctl">
+    <label for="ffT">cut <b class="readout mono" id="ffTv">—</b></label>
+    <input type="range" id="ffT" min="100" max="220" step="1" value="137">
+    <label for="ffD">mode error <b class="readout mono" id="ffDv">—</b></label>
+    <input type="range" id="ffD" min="0" max="5" step="0.5" value="2">
+  </div>
+  <figcaption><b class="fignum">Figure 1</b> | <b>A bound that stops meaning anything once the model is slightly wrong.</b>
+  <b>a</b>, Fetal and maternal fragment-length densities, modes 24&nbsp;bp apart but overlapping by
+  0.66. The slider moves the cut used by a short-fragment estimator; the printed efficiency is its
+  variance against the Cram&eacute;r&ndash;Rao bound at <i>f</i>&nbsp;=&nbsp;0.10. <b>b</b>, Sampling
+  standard deviation against the systematic error left by assuming a fetal mode displaced by the
+  stated number of base pairs. The first falls as <span class="mono">N<sup>&minus;1/2</sup></span>;
+  the second does not fall at all.</figcaption>
+</figure>
+
+<h2>What the short-fragment ratio gives away</h2>
+
+<p>Almost nobody computes that likelihood. The common estimator counts the fraction of fragments below
+a cut \(t\) and inverts the linear relation,</p>
+
+$$ \hat{f} = \frac{\hat{q} - H(t)}{G(t) - H(t)}, $$
+
+<p>with \(G\) and \(H\) the two cumulative distributions. It is a sensible thing to do, and its variance
+follows from the binomial: \(q(1-q)/\big[N(G(t)-H(t))^2\big]\). Dividing the bound by that gives the
+efficiency, which is the fraction of the available information the cut retains.</p>
+
+<table class="num">
+<tr><th>cut</th><th>efficiency</th><th>fragments needed, relative to the bound</th></tr>
+<tr><td class="mono">137 bp</td><td class="mono">67.3%</td><td class="mono">1.49&times;</td></tr>
+<tr><td class="mono">150 bp</td><td class="mono">64.2%</td><td class="mono">1.56&times;</td></tr>
+<tr><td class="mono">160 bp</td><td class="mono">54.8%</td><td class="mono">1.82&times;</td></tr>
+<tr><td class="mono">166 bp</td><td class="mono">47.3%</td><td class="mono">2.11&times;</td></tr>
+</table>
+
+<p>Two things fall out. The best cut is at 137&nbsp;bp, below both modes &mdash; not at 150, and
+certainly not at the maternal mode, which is the worst of the four and throws away more than half.
+And even at its best the single cut keeps barely two thirds of the information: reducing each fragment
+to one bit costs a third of the sample.</p>
+
+<p>Simulation at \(N = 200{,}000\) and \(f = 0.10\) over 4,000 replicates agrees. The cut at
+137&nbsp;bp gives a standard deviation of 0.00305 against a predicted 0.00303; the maximum-likelihood
+estimator gives 0.00247 against a bound of 0.00249, and the ratio of their variances is 0.653, which
+is the 67.3% of the table.</p>
+
+<h2>The bound is a fiction</h2>
+
+<p>All of that assumes \(g\) and \(h\) are known. They are not. They are estimated &mdash; from
+training cohorts, from Y-chromosome reads, from samples whose fetal fraction was measured some other
+way &mdash; and they drift with library preparation, with storage, with gestational age.</p>
+
+<p>So ask what a small error does. Suppose the fetal density used in the likelihood has its mode
+displaced by \(\delta\) base pairs, everything else correct. The estimator converges, but not to
+\(f\):</p>
+
+<table class="num">
+<tr><th>error in the fetal mode</th><th>bias in <i>f</i>&#770;</th><th>bias equals the sampling sd at</th></tr>
+<tr><td class="mono">1 bp</td><td class="mono">+0.0054</td><td class="mono">41,900 fragments</td></tr>
+<tr><td class="mono">2 bp</td><td class="mono">+0.0112</td><td class="mono">9,800 fragments</td></tr>
+<tr><td class="mono">3 bp</td><td class="mono">+0.0174</td><td class="mono">4,100 fragments</td></tr>
+<tr><td class="mono">5 bp</td><td class="mono">+0.0307</td><td class="mono">1,300 fragments</td></tr>
+</table>
+
+<p>Two base pairs &mdash; less than the width of a single bin, far less than the shift between early
+and late gestation &mdash; turns a fetal fraction of 10% into a reported 11.1%. Simulating it at two
+million fragments gives a mean of 0.11123 against the predicted 0.11124, with a standard deviation of
+0.00085. The systematic error is thirteen times the statistical one.</p>
+
+<div class="callout">
+<p>Past about ten thousand fragments the error in a length-based fetal fraction is almost entirely
+systematic. Every fragment after that sharpens a number whose offset nobody is measuring. The
+Cram&eacute;r&ndash;Rao bound describes a regime the assay left long ago.</p>
+</div>
+
+<h2>Why the SNP estimator survives this</h2>
+
+<p>The contrast with allele-counting is instructive. At a SNP where the mother is homozygous and the
+fetus heterozygous, the fetal allele appears in reads at frequency \(f/2\), so each read is a
+Bernoulli trial and carries \(0.25/[(f/2)(1-f/2)] = 5.26\) units of information about \(f\) &mdash;
+six and a half times what a fragment length carries.</p>
+
+<p>That ratio is not why length-based estimation won. Informative SNPs are rare, perhaps one per two
+thousand sequenced reads, so per read actually generated the length-based estimator is ahead by
+something like a factor of 300. On a shallow NIPT library that difference decides the matter.</p>
+
+<p>But the allele estimator depends on almost no model. The \(f/2\) comes from Mendelian
+transmission, not from a density fitted to a cohort, so there is no mode to misplace. Its errors are
+statistical and they shrink. The length estimator buys its efficiency by assuming two shapes, and
+pays for the assumption in a term that does not shrink at all.</p>
+
+<p>Which suggests where the effort belongs. Not in deeper sequencing, which past ten thousand
+fragments is buying precision around the wrong centre, and not in a better cut, which recovers at
+most a third more. It belongs in knowing \(g\) and \(h\) for the samples in front of you &mdash; or
+in spending a small number of informative SNPs to pin down the offset that the lengths cannot see.</p>
+      <div class="pager"><a href="detection-limit-of-helical-periodicity.html">Previous<small>The Detection Limit of Helical Periodicity in cfDNA Fragment Lengths</small></a></div>
+    </main>
+  </div>
+
+  <footer>
+    <div>
+      <a href="https://github.com/ddiem-ri-4D"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://scholar.google.com/citations?user=16Hf1-wAAAAJ"><i class="fa-brands fa-google-scholar"></i> Scholar</a>
+      <a href="https://orcid.org/0000-0001-6200-3766"><i class="fa-brands fa-orcid"></i> ORCID</a>
+      <a href="https://www.linkedin.com/in/nguyenmydiempham/"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+    </div>
+    <div style="margin-top:.5rem">© 2026 Pham Nguyen My Diem · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+
+
+  <script>
+    (function(){
+      var b=document.getElementById('theme-toggle'); if(!b) return;
+      function icon(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+        b.innerHTML=d?'<i class="fa-solid fa-moon"></i>':'<i class="fa-solid fa-sun"></i>';}
+      icon();
+      b.addEventListener('click',function(){
+        var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+        document.documentElement.setAttribute('data-theme',d);
+        try{localStorage.setItem('theme',d);}catch(e){}
+        icon();
+      });
+    })();
+  </script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  });
+</script>
+<script>var FFDATA = {"g":[1.3893206362009799e-05,1.6276752762229247e-05,1.9035162246348043e-05,2.222124930110611e-05,2.589422773641562e-05,3.012031990011328e-05,3.4973398625652444e-05,4.053565972790648e-05,4.6898322070294415e-05,5.416235134982108e-05,6.243920278698229e-05,7.185157686838876e-05,8.25341811771501e-05,9.463449016766e-05,0.00010831349350817456,0.00012374642233999858,0.0001411234415026489,0.0001606502944695009,0.00018254888645070674,0.00020705778987513892,0.00023443265528924886,0.0002649465096392684,0.0002988899229677566,0.00033657102379183246,0.00037831534287581774,0.00042446546480370725,0.00047538046673537124,0.0005314351240327261,0.0005930188631047856,0.0006605344428776619,0.0007343963477779122,0.0008150288770511522,0.0009028639176429081,0.0009983383907587618,0.0011018913656013873,0.0012139608376494414,0.0013349801731838873,0.0014653742265565777,0.001605555141897613,0.0017559178565240013,0.0019168353291817899,0.0020886535223541168,0.0022716861741137124,0.0024662094012936845,0.002672456181987997,0.0028906107714568984,0.0031208031112789506,0.003363103296930704,0.003617516173755481,0.0038839761353701516,0.004162342201822802,0.004452393457128162,0.00475382492705442,0.005066243978108228,0.005389167317473066,0.005722018671126312,0.0060641272134399436,0.00641472681622973,0.006772956178455112,0.007137859889611521,0.007508390470352388,0.00788341142311326,0.008261701313599174,0.008641958891081407,0.009022809241702134,0.009402810954602438,0.009780464265890005,0.010154220130487987,0.010522490157010166,0.010883657326255824,0.011236087399981267,0.011578140913554715,0.011908185634202002,0.012224609356054841,0.012525832894356144,0.012810323134169166,0.0130766059839612,0.01332327908163611,0.013549024100083424,0.013752618501163286,0.01393294659128027,0.014089009738293395,0.014219935618396828,0.014324986372670717,0.014403565566087795,0.014455223856666899,0.014479663298953237,0.014476740223804654,0.014446466655274635,0.014389010244885696,0.014304692723444541,0.014193986890420089,0.014057512180441979,0.01389602886534337,0.01563437860988701,0.015404426750526667,0.015152750297292312,0.014880588013750213,0.014589273288523767,0.0142802222727443,0.013954921472459686,0.013614914948177478,0.013261791275611057,0.012897170421204683,0.012522690683201377,0.012139995843993792,0.01175072267241059,0.011356488905620505,0.010958881829697021,0.010559447565814417,0.0101596811557982,0.00976101752659816,0.009364823398466744,0.008972390186486061,0.00858492792986526,0.008203560268387618,0.007829320470769474,0.007463148505727147,0.007105889133435611,0.006758290982980541,0.006421006570499762,0.006094593203099308,0.005779514705398276,0.005476143898761483,0.005184765757944327,0.004905581165996443,0.004638711185819508,0.004384201765694523,0.004142028796308622,0.003912103438225555,0.0036942776412469333,0.003488349780580581,0.003294070339036772,0.003111147569476701,0.002939253077301575,0.002778027268758126,0.0026270846171132524,0.00248601870518902,0.0023544070092300054,0.0022318153954877375,0.0021178023071532566,0.0020119226252617185,0.0019137311928585968,0.0018227859969942993,0.0017386510079548763,0.0016608986795054127,0.0015891121177964355,0.001522886929949905,0.0014618327661986858,0.0014055745718092251,0.0013537535668874268,0.0013060279735751623,0.0012620735111181084,0.001221583679857695,0.0011842698554074792,0.0011498612141560064,0.0011181045108341848,0.0010887637282358754,0.001061619618325558,0.001036469152945325,0.001013124901181862,0.000991414349207074,0.000971179177095416,0.0009522745057756963,0.0009345681259208709,0.0009179397192386454,0.0009022800813178745,0.0008874903539268738,0.0008734812734629494,0.000860172441127867,0.0008474916193591729,0.0008353740580872919,0.0008237618535160595,0.0008126033413407357,0.0008018525256218804,0.0007914685439235908,0.0007814151687972284,0.0007716603452426688,0.0007621757634033363,0.000752936465443439,0.0007439204853101035,0.00073510851989361,0.000726483629959688,0.0007180309691329976,0.0007097375391547791,0.0007015919696148174,0.0006935843203632164,0.0006857059048362747,0.0006779491325786533,0.0006703073693071017,0.0006627748129356854,0.000655346384065675,0.0006480176295322309,0.0006407846376924196,0.0006336439642329354,0.0006265925673694836,0.0006196277514017676,0.0006127471176772854,0.0006059485221028618,0.0005992300384243556,0.0005925899265718528,0.000586026605439594,0.0005795386295367248,0.0005731246690066781,0.0005667834925696315,0.0005605139529941774,0.0005543149747512556,0.0005481855435457908,0.0005421246974595742,0.0005361315194730232,0.000530205131163846,0.0005243446874075876,0.0005185493719288703,0.0005128183935731149,0.0005071509831869267,0.0005015463910114143,0.0004960038845067056,0.000490522746538078,0.0004851022738646302,0.0004797417758804789,0.00047444057356625245,0.00046919799861531726,0.00046401339270487143,0.0004588861068868829,0.00045381550107797045,0.00044880094363080204,0.0004438418109725291,0.0004389374872982461,0.00043408736430953896,0.0004292908409899272,0.0004245473234104483,0.00041985622455984384,0.0004152169641948056,0.000410628968706569,0.0004060916710008288,0.00040160451038851125,0.0003971669324854039,0.00039277838911902215,0.0003884383382414023,0.0003841462438467631,0.0003799015758931866,0.00037570381022762996,0.00037155242851372373,0.0003674469181619121,0.00036338677226158665,0.00035937148951492836,0.00035540057417223734,0.00035147353596856704,0.00034758989006152284,0.0003437491569701083,0.0003399508625145291,0.0003361945377568805,0.0003324797189426613,0.0003288059474430643,0.00032517276969800616,0.000321579737159866,0.00031802640623790503,0.0003145123382433468,0.00031103709933510043,0.0003076002604661099,0.00030420139733031756,0.0003008400903102286,0.00029751592442506795,0.00029422848927951827,0.00029097737901303194,0.00028776219224970764,0.0002845825320487255,0.00028143800585533196,0.0002783282254523693,0.0002752528069123419,0.00027221137055001365,0.0002692035408755297,0.00026622894654805784,0.00026328722032994105,0.00026037799904135854,0.0002575009235154872,0.0002546556385541593,0.00025184179288400947,0.00024905903911310716,0.0002463070336880679,0.0002435854368516392,0.000240893912600754,0.0002382321286450484,0.00023559975636583804,0.00023299647077554706,0.0002304219504775861,0.00022787587762667288,0.00022535793788959173,0.00022286782040638692,0.00022040521775198405,0.00021796982589823607,0.0002155613441763889,0.00021317947523996088,0.00021082392502803332,0.00020849440272894623,0.00020619062074439518,0.00020391229465392512,0.00020165914317981623,0.0001994308881523581,0.00019722725447550722,0.00019504797009292434,0.00019289276595438687,0.00019076137598257226,0.00018865353704020915,0.00018656898889759022,0.00018450747420044536,0.00018246873843816877,0.0001804525299123979,0.0001784585997059391,0.00017648670165203671,0.00017453659230398202,0.00017260803090505766,0.00017070077935881414,0.00016881460219967512,0.00016694926656386736,0.00016510454216067146,0.00016328020124399087,0.00016147601858423473,0.0001596917714405116,0.00015792723953313002,0.00015618220501640347,0.0001544564524517554,0.00015274976878112173,0.00015106194330064695,0.00014939276763467117,0.00014774203571000456,0.00014610954373048558,0.0001444950901518211,0.00014289847565670388,0.0001413195031302054,0.0001397579776354403,0.0001382137063895,0.00013668649873965188,0.00013517616613980198,0.00013368252212721707,0.0001322053822995047,0.000130744564291847,0.00012929988775448636,0.00012787117433045973,0.0001264582476335792,0.00012506093322665535,0.00012367905859996206,0.00012231245314993833,0.00012096094815812614,0.00011962437677034082,0.00011830257397607139,0.00011699537658810886,0.00011570262322239926,0.00011442415427811977,0.00011315981191797439,0.0001119094400487078],"h":[9.215020600223809e-07,1.093590488769621e-06,1.295859677603902e-06,1.53322449689743e-06,1.8113305818283787e-06,2.1366508283907123e-06,2.5165926193685586e-06,2.9596166558010987e-06,3.4753682914382617e-06,4.0748222814046575e-06,4.770441860022503e-06,5.576353054620242e-06,6.50853512016104e-06,7.58502794152751e-06,8.826157194054172e-06,1.0254777976077869e-05,1.1896537527496503e-05,1.3780157523184923e-05,1.5937736277229533e-05,1.840507101099999e-05,2.122200012288673e-05,2.4432765148096235e-05,2.8086391811467404e-05,3.2237089253431966e-05,3.694466614798946e-05,4.2274962031384916e-05,4.8300291721144686e-05,5.509990022798882e-05,6.276042504940445e-05,7.137636218571333e-05,8.105053164060154e-05,9.189453756263024e-05,0.00010402921755765015,0.00011758507506086772,0.00013270268800933543,0.0001495330864098676,0.00016823809076404515,0.00018899060270250777,0.00021197483860774892,0.00023738649648182944,0.0002654328458574791,0.00029633273017347584,0.000330316470754148,0.00036762566136494865,0.0004085128422780529,0.00045324104289055375,0.0005020831822092828,0.0005553213169659663,0.0006132457277686769,0.0006761538345429021,0.0007443489335787372,0.0008181387497877869,0.0008978337992896744,0.0009837455591954407,0.0010761844434317605,0.0011754575856498858,0.0012818664326760805,0.0013957041545708281,0.0015172528801522629,0.0016467807697797185,0.0017845389402556871,0.0019307582598534039,0.002085646034672257,0.0022493826107193087,0.002422117919263118,0.002603967996052832,0.0027950115078853345,0.0029952863226776296,0.003204786161601424,0.0034234573739019038,0.0036511958766941043,0.003887844303250875,0.0041331894040124734,0.004386959744709799,0.004648823745557816,0.004918388104406187,0.005195196645002416,0.005478729629110103,0.005768403568122992,0.006063571566027264,0.006363524221105315,0.006667491108671516,0.006974642861424782,0.007284093857747742,0.00759490552154345,0.007906090230056695,0.008216615818666818,0.008525410663962686,0.008831369318626329,0.009133358663875626,0.009430224537569266,0.009720798788683729,0.01000390670185745,0.010278374729186237,0.0105430384605665,0.010796750758733969,0.011038389980840278,0.011266868205043634,0.011481139378243977,0.011680207299834246,0.011863133356217229,0.01202904392188306,0.012177137345067816,0.012306690439410147,0.01241706440756168,0.012507710128338834,0.0125781727456594,0.012628095505098644,0.012657222792321518,0.012665402336778191,0.012652586553754893,0.012618833008004773,0.012564303992589936,0.012489265227085496,0.012394083689767504,0.01227922460866642,0.012145247646258633,0.011992802321938731,0.01443188576062427,0.014215953274478516,0.013984302656998661,0.013737880325001504,0.013477690377282789,0.013204786796570604,0.012920265390658431,0.012625255559163249,0.012320911972540588,0.01200840624899754,0.01168891871282001,0.01136363031443239,0.011033714788314705,0.010700331119806474,0.010364616385933717,0.010027679028820919,0.009690592613116916,0.00935439011130092,0.009020058752873197,0.008688535465405378,0.008360702927356254,0.00803738624457407,0.007719350254622686,0.007407297455594203,0.007101866549003015,0.0068036315797812014,0.006513101650386661,0.006230721180652898,0.005956870680299454,0.0056918679970169766,0.005435969999759441,0.005189374654323933,0.004952223446468436,0.004724604106692135,0.004506553590351709,0.004298061266972798,0.004099072273392215,0.003909490986680998,0.0037291845745930407,0.0035579865834977596,0.0033957005263239343,0.003242103435901162,0.0030969493521705825,0.0029599727149848677,0.002830891637568285,0.002709411039103672,0.002595225618301318,0.002488022653136488,0.0023874846151742506,0.0022932915899946437,0.0022051234981554846,0.002122662113857994,0.0020455928809907345,0.001973606528504677,0.0019064004891063437,0.0018436801270413788,0.0017851597822768183,0.0017305636396798064,0.0016796264328403758,0.0016320939930059351,0.0015877236541978138,0.0015462845259800614,0.0015075576455639299,0.0014713360209754017,0.0014374245769058188,0.0014056400146255756,0.001375810596986364,0.0013477758690866564,0.0013213863246454766,0.0012965030275377276,0.0012729971973059503,0.0012507497667929813,0.0012296509193506495,0.001209599612383365,0.0011905030932926489,0.0011722764132084992,0.0011548419432337402,0.001138128897294637,0.0011220728650902633,0.001106615358068469,0.0010917033708307171,0.0010772889598835349,0.0010633288412119333,0.0010497840077501545,0.0010366193674671434,0.0010238034024672386,0.0010113078492292326,0.0009991073998674082,0.0009871794240941547,0.0009755037113930393,0.0009640622327711398,0.0009528389213474797,0.000941819470947851,0.0009309911518125851,0.0009203426424802854,0.0009098638768847755,0.0008995459056920794,0.0008893807709069786,0.0008793613927924664,0.0008694814681683305,0.0008597353791854114,0.0008501181117081978,0.0008406251824789531,0.000831252574280236,0.0008219966783584254,0.0008128542434177224,0.0008038223305412835,0.0007948982734429671,0.0007860796434990982,0.000777364219054212,0.0007687499585375948,0.0007602349769683133,0.0007518175254651314,0.0007434959734141244,0.0007352687929808469,0.0007271345456855566,0.0007190918707892794,0.0007111394752654268,0.000703276125156371,0.0006955006381368813,0.000687811877126767,0.0006802087448135743,0.0006726901789628366,0.0006652551484083514,0.0006579026496283364,0.0006506317038252579,0.0006434413544377296,0.0006363306650222788,0.0006292987174510709,0.0006223446103789948,0.0006154674579399185,0.0006086663886375393,0.0006019405444011529,0.0005952890797809272,0.000588711161260968,0.0005822059666716679,0.0005757726846855975,0.0005694105143835757,0.0005631186648796095,0.0005568963549951374,0.000550742812974523,0.0005446572762350068,0.0005386389911454303,0.0005326872128289508,0.0005268012049857622,0.0005209802397324866,0.0005152235974554627,0.0005095305666756256,0.0005039004439230601,0.0004983325336196444,0.0004928261479684716,0.00048738060684896657,0.00048199523771680667,0.0004766693755079107,0.0004714023625458957,0.00046619354845250374,0.0004610422900605946,0.00045594795132937216,0.00045090990326157213,0.00044592752382238937,0.0004410001978599623,0.00043612731702726725,0.0004313082797052989,0.0004265424909274391,0.0004218293623049308,0.00041716831195339165,0.0004125587644203081,0.0004080001506134678,0.0004034919077302891,0.0003990334791880162,0.00039462431455475203,0.00039026386948130625,0.0003859516056338379,0.0003816869906272726,0.0003774694979594841,0.00037329860694622043,0.0003691738026567653,0.00036509457585032283,0.00036106042291311465,0.0003570708457961781,0.0003531253519538594,0.00034922345428298874,0.00034536467106273275,0.00034154852589511235,0.00033777454764618165,0.0003340422703878565,0.00033035123334038927,0.0003267009808154775,0.0003230910621600039,0.00031952103170039775,0.00031599044868761174,0.00031249887724270673,0.0003090458863030384,0.0003056310495690382,0.00030225394545158334,0.0002989141570199475,0.0002956112719503271,0.00029234488247493687,0.000289114585331667,0.0002859199817142974,0.0002827606772232615,0.0002796362818169546,0.0002765464097635801,0.0002734906795935275,0.00027046871405227727,0.00026748014005382537,0.0002645245886346229,0.00026160169490802455,0.00025871109801924036,0.0002558524411007857,0.0002530253712284222,0.0002502295393775872,0.0002474646003803037,0.0002447302128825662,0.00024202603930219827,0.00023935174578717519,0.0002367070021744068,0.00023409148194897692,0.00023150486220383193,0.0002289468235999153,0.00022641705032674323,0.00022391523006341432,0.0002214410539400518,0.00021899421649967065,0.00021657441566046685,0.00021418135267852243,0.00021181473211092367,0.00020947426177928585,0.00020715965273368175,0.00020487061921696832,0.00020260687862950767,0.0002003681514942781,0.0001981541614223699],"L":[50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400],"I1":0.8081031075743276,"f0":0.1,"t_opt":137,"eff_opt":0.673,"rows":[[0,8.449138410228374e-05,173343824.39414805],[1,0.0055753196220122425,39810.13806837536],[2,0.01131573096164537,9664.246452294909],[3,0.01730572540300168,4131.936194715776],[5,0.030783212896053375,1305.8861965192716]],"bias_a":0.005302827212846453,"bias_b":0.00016558347807484083};</script>
+
+<script>
+(function () {
+  "use strict";
+  var D = window.FFDATA; if (!D) return;
+  var S = document.getElementById("f-ff"); if (!S) return;
+  var L = D.L, g = D.g, h = D.h, f0 = D.f0, I1 = D.I1, m = L.length;
+  var A_ = S.querySelector("#ff-a"), B_ = S.querySelector("#ff-b");
+  var sT = S.querySelector("#ffT"), sD = S.querySelector("#ffD");
+  var oT = S.querySelector("#ffTv"), oD = S.querySelector("#ffDv");
+  var NS = "http://www.w3.org/2000/svg";
+  function mk(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function txt(p, x, y, s, o) {
+    o = o || {};
+    var e = mk("text", {x: x, y: y, "font-size": o.fs || 11, fill: o.fill || "currentColor",
+      "fill-opacity": o.op || .62, "text-anchor": o.an || "start"});
+    if (o.w) e.setAttribute("font-weight", o.w);
+    e.textContent = s; p.appendChild(e); return e;
+  }
+  var G = [], H = [], cg = 0, ch = 0, i;
+  for (i = 0; i < m; i++) { cg += g[i]; ch += h[i]; G.push(cg); H.push(ch); }
+
+  function draw() {
+    var t = +sT.value, dlt = +sD.value;
+    oT.textContent = t + " bp"; oD.textContent = dlt.toFixed(1) + " bp";
+    var j = t - L[0];
+    j = Math.max(0, Math.min(m - 1, j));
+    var dd = G[j] - H[j], q = f0 * G[j] + (1 - f0) * H[j];
+    var varThr = (dd * dd > 1e-12) ? q * (1 - q) / (dd * dd) : Infinity;
+    var eff = (1 / I1) / varThr;
+    var bias = D.bias_a * dlt + D.bias_b * dlt * dlt;
+
+    while (A_.firstChild) A_.removeChild(A_.firstChild);
+    while (B_.firstChild) B_.removeChild(B_.firstChild);
+    var x0 = 48, x1 = 648, y0 = 30, y1 = 186, lo = 50, hi = 320;
+    var top = 0; for (i = 0; i < m; i++) { if (L[i] >= lo && L[i] <= hi) top = Math.max(top, g[i], h[i]); }
+    top *= 1.1;
+    function X(v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+    function Y(v) { return y1 - v / top * (y1 - y0); }
+    txt(A_, 14, y0 - 10, "a", {fs: 13, w: 700, op: .95});
+    A_.appendChild(mk("line", {x1: x0, y1: y1, x2: x1, y2: y1, stroke: "currentColor", "stroke-opacity": .5}));
+    function band(arr, col, opa) {
+      var d = "M" + X(lo) + " " + y1, k;
+      for (k = 0; k < m; k++) if (L[k] >= lo && L[k] <= hi) d += "L" + X(L[k]).toFixed(1) + " " + Y(arr[k]).toFixed(1);
+      d += "L" + X(hi) + " " + y1 + "Z";
+      A_.appendChild(mk("path", {d: d, fill: col, "fill-opacity": opa, stroke: col, "stroke-width": 1.8}));
+    }
+    band(h, "#52adc8", .17); band(g, "#c0714f", .17);
+    A_.appendChild(mk("line", {x1: X(t), y1: y0 - 2, x2: X(t), y2: y1, stroke: "currentColor",
+      "stroke-width": 1.3, "stroke-dasharray": "5 4", "stroke-opacity": .8}));
+    txt(A_, X(t) + 5, y0 + 9, "cut " + t + " bp", {fs: 10.5, op: .85});
+    [[143, "fetal", "#c0714f"], [167, "maternal", "#52adc8"]].forEach(function (u) {
+      txt(A_, X(u[0]), Y(top) + 2, u[1], {an: "middle", fs: 11, w: 600, fill: u[2], op: .95}); });
+    [100, 150, 200, 250, 300].forEach(function (v) { txt(A_, X(v), y1 + 14, v, {an: "middle", fs: 10.5}); });
+    txt(A_, (x0 + x1) / 2, y1 + 31, "fragment length (bp)", {an: "middle", fs: 10.5});
+    txt(A_, x1, y0 + 9, "efficiency " + (eff * 100).toFixed(1) + "% of the bound",
+      {an: "end", fs: 11.5, w: 600, op: .95});
+    txt(A_, x1, y0 + 25, "needs " + (1 / eff).toFixed(2) + "\u00d7 the fragments",
+      {an: "end", fs: 10.5, op: .7});
+
+    var X0 = 48, X1 = 648, Y0 = 252, Y1 = 396, n0 = 3, n1 = 9, e0 = -4.2, e1 = -1.2;
+    function PX(n) { return X0 + (Math.log10(n) - n0) / (n1 - n0) * (X1 - X0); }
+    function PY(v) { return Y1 - (Math.log10(v) - e0) / (e1 - e0) * (Y1 - Y0); }
+    txt(B_, 14, Y0 - 10, "b", {fs: 13, w: 700, op: .95});
+    B_.appendChild(mk("line", {x1: X0, y1: Y1, x2: X1, y2: Y1, stroke: "currentColor", "stroke-opacity": .5}));
+    B_.appendChild(mk("line", {x1: X0, y1: Y0, x2: X0, y2: Y1, stroke: "currentColor", "stroke-opacity": .5}));
+    var d1 = "", k2;
+    for (k2 = 0; k2 <= 60; k2++) { var nn = Math.pow(10, n0 + (n1 - n0) * k2 / 60);
+      d1 += (k2 ? "L" : "M") + PX(nn).toFixed(1) + " " + PY(1 / Math.sqrt(nn * I1)).toFixed(1); }
+    B_.appendChild(mk("path", {d: d1, fill: "none", stroke: "#52adc8", "stroke-width": 2.2}));
+    txt(B_, PX(3e7), PY(1 / Math.sqrt(3e7 * I1)) - 9, "sampling sd", {an: "middle", fs: 10.5, fill: "#52adc8", op: .95});
+    if (bias > 0) {
+      B_.appendChild(mk("line", {x1: X0, y1: PY(bias), x2: X1, y2: PY(bias),
+        stroke: "#c0714f", "stroke-width": 2.2}));
+      txt(B_, X0 + 6, PY(bias) - 8, "bias from a " + dlt.toFixed(1) + " bp model error",
+        {fs: 10.5, fill: "#c0714f", op: .95});
+      var Nx = 1 / (I1 * bias * bias);
+      if (Nx > 1e3 && Nx < 1e9) {
+        B_.appendChild(mk("circle", {cx: PX(Nx), cy: PY(bias), r: 4.5, fill: "#c0714f"}));
+        txt(B_, Math.min(PX(Nx) + 10, X1 - 200), PY(bias) + 16,
+          "they are equal at " + (Nx >= 1e6 ? (Nx / 1e6).toFixed(1) + "M" : Math.round(Nx / 1e3) + "k") + " fragments",
+          {fs: 10.5, op: .85});
+      }
+    }
+    [[1e4, "10k"], [1e6, "1M"], [1e8, "100M"]].forEach(function (u) {
+      txt(B_, PX(u[0]), Y1 + 14, u[1], {an: "middle", fs: 10.5}); });
+    [[1e-4, "0.01%"], [1e-3, "0.1%"], [1e-2, "1%"]].forEach(function (u) {
+      txt(B_, X0 - 7, PY(u[0]) + 3.5, u[1], {an: "end", fs: 10}); });
+    txt(B_, (X0 + X1) / 2, Y1 + 31, "fragments used", {an: "middle", fs: 10.5});
+    txt(B_, 14, (Y0 + Y1) / 2, "error in f", {fs: 10.5}).setAttribute(
+      "transform", "rotate(-90 14 " + ((Y0 + Y1) / 2) + ")");
+  }
+  sT.addEventListener("input", draw); sD.addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
