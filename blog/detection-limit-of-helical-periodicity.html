@@ -251,6 +251,23 @@
 
     /* Figures, set as a journal would: no frame, rule above the caption,
        numbered caption with a bold lead-in, controls in a quiet strip. */
+    /* Okabe-Ito, the colour-blind-safe palette set out in Nature Methods.
+       Light theme uses the deep pair for contrast on white; dark theme uses
+       the light pair of the same palette. Colour never carries meaning on
+       its own here: every series is labelled in the figure as well. */
+    :root { --fig-a:#0072B2; --fig-b:#D55E00; --fig-mute:#8a9298 }
+    html[data-theme="dark"] { --fig-a:#56B4E9; --fig-b:#E69F00; --fig-mute:#79838a }
+    svg .sa { stroke:var(--fig-a) }  svg .fa { fill:var(--fig-a) }
+    svg .sb { stroke:var(--fig-b) }  svg .fb { fill:var(--fig-b) }
+    svg .sm { stroke:var(--fig-mute) } svg .fm { fill:var(--fig-mute) }
+    svg .axis { stroke:var(--border); stroke-width:1.2 }
+    /* The index thumbnails sit in a white panel in both themes, matching the
+       publications page, so they keep the deep pair whatever the theme. */
+    .post .thumb svg .sa { stroke:#0072B2 }  .post .thumb svg .fa { fill:#0072B2 }
+    .post .thumb svg .sb { stroke:#D55E00 }  .post .thumb svg .fb { fill:#D55E00 }
+    .post .thumb svg .sm { stroke:#8a9298 }  .post .thumb svg .fm { fill:#8a9298 }
+    .post .thumb svg .axis { stroke:#cdd4d8 }
+    html[data-theme="dark"] svg .axis { stroke:#39414a }
     .fig { margin:2.1rem 0; padding:0 }
     .fig svg { width:100%; height:auto; display:block; color:var(--text) }
     .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
@@ -290,7 +307,6 @@
       { border-color:#2c3238; color:#aab1b7 }
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
-    html[data-theme="dark"] .post .thumb { border-color:#2c3238; background:#20252a }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
@@ -566,6 +582,10 @@ rather than after.</p>
 <script>
 (function () {
   "use strict";
+  function CSSV(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||null;}catch(e){return null;}}
+  function CA(){return CSSV("--fig-a")||"#0072B2";}
+  function CB(){return CSSV("--fig-b")||"#D55E00";}
+
   var P = window.PERIOD, m = P.m, M = P.M, b = P.b, L = P.L;
   var S = document.getElementById("f-pg"); if (!S) return;
   var A_ = S.querySelector("#pg-a"), B_ = S.querySelector("#pg-b");
@@ -611,7 +631,7 @@ rather than after.</p>
     var bw = (x1 - x0) / M;
     for (j = 0; j < M; j++) { var h = (I[j] / top) * (y1 - y0);
       A_.appendChild(mk("rect", {x: x0 + j * bw + bw * .17, y: y1 - h, width: bw * .66, height: Math.max(h, .4),
-        fill: (j + 1 === P.f) ? "#c0714f" : "currentColor", "fill-opacity": (j + 1 === P.f) ? .95 : .3})); }
+        fill: (j + 1 === P.f) ? CB() : "currentColor", "fill-opacity": (j + 1 === P.f) ? .95 : .3})); }
     A_.appendChild(mk("line", {x1: x0, y1: y1 - (thr / top) * (y1 - y0), x2: x1, y2: y1 - (thr / top) * (y1 - y0),
       stroke: "currentColor", "stroke-width": 1.2, "stroke-dasharray": "5 4", "stroke-opacity": .75}));
     txt(A_, x1, y1 - (thr / top) * (y1 - y0) - 5, "Fisher threshold, \u03b1 = 0.05", {an: "end", fs: 10.5});
@@ -620,7 +640,7 @@ rather than after.</p>
     txt(A_, 14, (y0 + y1) / 2, "power", {fs: 10.5}).setAttribute(
       "transform", "rotate(-90 14 " + ((y0 + y1) / 2) + ")");
     txt(A_, x0 + 6, y0 - 6, hit ? "detected (g = " + g.toFixed(3) + ")" : "not detected (g = " + g.toFixed(3) + ")",
-      {fs: 11.5, w: 600, op: .95}).setAttribute("fill", hit ? "#c0714f" : "currentColor");
+      {fs: 11.5, w: 600, op: .95}).setAttribute("fill", hit ? CB() : "currentColor");
 
     var X0 = 48, X1 = 648, Y0 = 252, Y1 = 396;
     txt(B_, 14, Y0 - 12, "b", {fs: 13, w: 700, op: .95});
@@ -633,7 +653,7 @@ rather than after.</p>
     var d = "", k;
     for (k = 0; k <= 60; k++) { var aa = Math.pow(10, la0 + (la1 - la0) * k / 60);
       d += (k ? "L" : "M") + px(aa).toFixed(1) + " " + py(4 * P.c80 / (aa * aa * P.K)).toFixed(1); }
-    B_.appendChild(mk("path", {d: d, fill: "none", stroke: "#52adc8", "stroke-width": 2.2}));
+    B_.appendChild(mk("path", {d: d, fill: "none", stroke: CA(), "stroke-width": 2.2}));
     [[0.005, "0.5%"], [0.01, "1%"], [0.02, "2%"], [0.05, "5%"], [0.1, "10%"]].forEach(function (q) {
       txt(B_, px(q[0]), Y1 + 14, q[1], {an: "middle", fs: 10.5}); });
     [[1e4, "10k"], [1e6, "1M"], [1e8, "100M"]].forEach(function (q) {
@@ -644,7 +664,7 @@ rather than after.</p>
     if (A > 0.002) {
       var need = 4 * P.c80 / (A * A * P.K);
       B_.appendChild(mk("circle", {cx: px(Math.min(A, 0.14)), cy: py(Math.min(Math.max(need, 1e3), 1e9)),
-        r: 4.5, fill: "#c0714f"}));
+        r: 4.5, fill: CB()}));
       txt(B_, Math.min(px(Math.min(A, 0.14)) + 10, X1 - 150), py(Math.min(Math.max(need, 1e3), 1e9)) - 8,
         "needs " + (need >= 1e6 ? (need / 1e6).toFixed(1) + "M" : Math.round(need / 1e3) + "k") + " at this amplitude",
         {fs: 10.5, op: .85});

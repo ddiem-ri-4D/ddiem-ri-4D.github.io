@@ -251,6 +251,23 @@
 
     /* Figures, set as a journal would: no frame, rule above the caption,
        numbered caption with a bold lead-in, controls in a quiet strip. */
+    /* Okabe-Ito, the colour-blind-safe palette set out in Nature Methods.
+       Light theme uses the deep pair for contrast on white; dark theme uses
+       the light pair of the same palette. Colour never carries meaning on
+       its own here: every series is labelled in the figure as well. */
+    :root { --fig-a:#0072B2; --fig-b:#D55E00; --fig-mute:#8a9298 }
+    html[data-theme="dark"] { --fig-a:#56B4E9; --fig-b:#E69F00; --fig-mute:#79838a }
+    svg .sa { stroke:var(--fig-a) }  svg .fa { fill:var(--fig-a) }
+    svg .sb { stroke:var(--fig-b) }  svg .fb { fill:var(--fig-b) }
+    svg .sm { stroke:var(--fig-mute) } svg .fm { fill:var(--fig-mute) }
+    svg .axis { stroke:var(--border); stroke-width:1.2 }
+    /* The index thumbnails sit in a white panel in both themes, matching the
+       publications page, so they keep the deep pair whatever the theme. */
+    .post .thumb svg .sa { stroke:#0072B2 }  .post .thumb svg .fa { fill:#0072B2 }
+    .post .thumb svg .sb { stroke:#D55E00 }  .post .thumb svg .fb { fill:#D55E00 }
+    .post .thumb svg .sm { stroke:#8a9298 }  .post .thumb svg .fm { fill:#8a9298 }
+    .post .thumb svg .axis { stroke:#cdd4d8 }
+    html[data-theme="dark"] svg .axis { stroke:#39414a }
     .fig { margin:2.1rem 0; padding:0 }
     .fig svg { width:100%; height:auto; display:block; color:var(--text) }
     .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
@@ -290,7 +307,6 @@
       { border-color:#2c3238; color:#aab1b7 }
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
-    html[data-theme="dark"] .post .thumb { border-color:#2c3238; background:#20252a }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
@@ -496,6 +512,10 @@ and to scoring ensembles of predicted complexes rather than sequences
 <script>
 (function () {
   "use strict";
+  function CSSV(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||null;}catch(e){return null;}}
+  function CA(){return CSSV("--fig-a")||"#0072B2";}
+  function CB(){return CSSV("--fig-b")||"#D55E00";}
+
   function el(id) { return document.getElementById(id); }
   function fmt(n) { return n.toLocaleString("en-US"); }
   var D = window.BLOGDATA;
@@ -517,7 +537,7 @@ and to scoring ensembles of predicted complexes rather than sequences
       p += " L "+P.r+" "+P.b+" Z";
       return '<path d="'+p+'" fill="'+colour+'" fill-opacity="'+op+'" stroke="'+colour+'" stroke-width="1.8"/>';
     }
-    el("nn-h").innerHTML = area(a, "#c0714f", ".18") + area(b, "#52adc8", ".18");
+    el("nn-h").innerHTML = area(a, CB(), ".18") + area(b, CA(), ".18");
 
     var ax = '<line x1="'+P.l+'" y1="'+P.b+'" x2="'+P.r+'" y2="'+P.b+'" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>';
     [0,0.25,0.5,0.75,1].forEach(function (t) {
@@ -529,11 +549,11 @@ and to scoring ensembles of predicted complexes rather than sequences
 
     var ms = D.nnMedian[axis+"_seen"], mu = D.nnMedian[axis+"_unseen"];
     var lab = "";
-    lab += '<rect x="'+(P.l+8)+'" y="'+(P.t-4)+'" width="11" height="11" fill="#c0714f" rx="2"/>';
+    lab += '<rect x="'+(P.l+8)+'" y="'+(P.t-4)+'" width="11" height="11" fill=CB() rx="2"/>';
     lab += '<text x="'+(P.l+25)+'" y="'+(P.t+6)+'" font-size="12.5" fill="currentColor" fill-opacity=".7">epitope seen in training</text>';
-    lab += '<rect x="'+(P.l+200)+'" y="'+(P.t-4)+'" width="11" height="11" fill="#52adc8" rx="2"/>';
+    lab += '<rect x="'+(P.l+200)+'" y="'+(P.t-4)+'" width="11" height="11" fill=CA() rx="2"/>';
     lab += '<text x="'+(P.l+217)+'" y="'+(P.t+6)+'" font-size="12.5" fill="currentColor" fill-opacity=".7">epitope unseen</text>';
-    [[ms,"#c0714f"],[mu,"#52adc8"]].forEach(function (m) {
+    [[ms,CB()],[mu,CA()]].forEach(function (m) {
       lab += '<line x1="'+X(m[0])+'" y1="'+P.t+'" x2="'+X(m[0])+'" y2="'+P.b+'" stroke="'+m[1]+'" stroke-opacity=".65" stroke-dasharray="4 4"/>';
     });
     el("nn-lab").innerHTML = lab;

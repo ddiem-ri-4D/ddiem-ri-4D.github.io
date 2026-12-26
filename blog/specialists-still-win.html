@@ -251,6 +251,23 @@
 
     /* Figures, set as a journal would: no frame, rule above the caption,
        numbered caption with a bold lead-in, controls in a quiet strip. */
+    /* Okabe-Ito, the colour-blind-safe palette set out in Nature Methods.
+       Light theme uses the deep pair for contrast on white; dark theme uses
+       the light pair of the same palette. Colour never carries meaning on
+       its own here: every series is labelled in the figure as well. */
+    :root { --fig-a:#0072B2; --fig-b:#D55E00; --fig-mute:#8a9298 }
+    html[data-theme="dark"] { --fig-a:#56B4E9; --fig-b:#E69F00; --fig-mute:#79838a }
+    svg .sa { stroke:var(--fig-a) }  svg .fa { fill:var(--fig-a) }
+    svg .sb { stroke:var(--fig-b) }  svg .fb { fill:var(--fig-b) }
+    svg .sm { stroke:var(--fig-mute) } svg .fm { fill:var(--fig-mute) }
+    svg .axis { stroke:var(--border); stroke-width:1.2 }
+    /* The index thumbnails sit in a white panel in both themes, matching the
+       publications page, so they keep the deep pair whatever the theme. */
+    .post .thumb svg .sa { stroke:#0072B2 }  .post .thumb svg .fa { fill:#0072B2 }
+    .post .thumb svg .sb { stroke:#D55E00 }  .post .thumb svg .fb { fill:#D55E00 }
+    .post .thumb svg .sm { stroke:#8a9298 }  .post .thumb svg .fm { fill:#8a9298 }
+    .post .thumb svg .axis { stroke:#cdd4d8 }
+    html[data-theme="dark"] svg .axis { stroke:#39414a }
     .fig { margin:2.1rem 0; padding:0 }
     .fig svg { width:100%; height:auto; display:block; color:var(--text) }
     .fig .figctl { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
@@ -290,7 +307,6 @@
       { border-color:#2c3238; color:#aab1b7 }
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
-    html[data-theme="dark"] .post .thumb { border-color:#2c3238; background:#20252a }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
@@ -524,6 +540,10 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 <script>
 (function () {
   "use strict";
+  function CSSV(n){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||null;}catch(e){return null;}}
+  function CA(){return CSSV("--fig-a")||"#0072B2";}
+  function CB(){return CSSV("--fig-b")||"#D55E00";}
+
   function el(id) { return document.getElementById(id); }
   function fmt(n) { return n.toLocaleString("en-US"); }
   var D = window.BLOGDATA;
@@ -569,11 +589,11 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
     }
     var s1 = frame(RL, "false positive rate", "true positive rate");
     s1 += '<line x1="'+RL.l+'" y1="'+RL.b+'" x2="'+RL.r+'" y2="'+RL.t+'" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="3 3"/>';
-    s1 += curve(RL, roc, "#52adc8") + '<text x="'+(RL.l+8)+'" y="'+(RL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">ROC</text>';
+    s1 += curve(RL, roc, CA()) + '<text x="'+(RL.l+8)+'" y="'+(RL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">ROC</text>';
     el("au-roc").innerHTML = s1;
     var s2 = frame(PL, "recall", "precision");
     s2 += '<line x1="'+PL.l+'" y1="'+(PL.b-prev*(PL.b-PL.t))+'" x2="'+PL.r+'" y2="'+(PL.b-prev*(PL.b-PL.t))+'" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>';
-    s2 += curve(PL, pr, "#c0714f") + '<text x="'+(PL.l+8)+'" y="'+(PL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">precision–recall</text>';
+    s2 += curve(PL, pr, CB()) + '<text x="'+(PL.l+8)+'" y="'+(PL.t+2)+'" font-size="12.5" fill="currentColor" fill-opacity=".6">precision–recall</text>';
     el("au-pr").innerHTML = s2;
     el("aucVal").textContent = auc.toFixed(4);
     el("apVal").textContent = ap.toFixed(4);
