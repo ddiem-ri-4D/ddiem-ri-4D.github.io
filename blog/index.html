@@ -311,34 +311,34 @@
       <div class="post" data-cat="math">
         <div class="num">4.</div>
         <div>
-          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">The Generalisation Gap Is Not Where I Thought It Was</a></div>
+          <div class="ptitle"><a href="aced-the-test-failed-the-exam.html">Locating the Generalisation Gap in TCR–Peptide Models</a></div>
           <div class="meta">December 2026 &middot; 5 min read</div>
-          <div class="dek">I expected unseen-peptide test data to sit further from the training set in feature space. I measured it on epiTCR's own 1.6 million rows. On the receptor axis the two are identical to three decimal places. The entire gap is on the other axis — and the geometry says why.</div>
+          <div class="dek">Nearest-neighbour similarity between test and training sequences, measured on 1.6 million rows. On the receptor axis, examples with unseen epitopes are no further from the training set than examples with seen ones. The separation is confined to the epitope axis.</div>
           <div class="ptags"><span>concentration of measure</span><span>intrinsic dimension</span><span>generalisation</span></div>
         </div>
       </div>
       <div class="post" data-cat="bio">
         <div class="num">3.</div>
         <div>
-          <div class="ptitle"><a href="your-dataset-is-sixty-epitopes.html">Your 1.6 Million Rows Are Sixty Epitopes</a></div>
+          <div class="ptitle"><a href="your-dataset-is-sixty-epitopes.html">Effective Sample Size in TCR–Peptide Datasets</a></div>
           <div class="meta">December 2026 &middot; 4 min read</div>
-          <div class="dek">A dataset's size is not its sample size. Measured by Shannon diversity, the 1,632,614 rows of a standard TCR–peptide training set carry the epitope variety of about sixty — and 92% of the epitopes in it contain no binders at all.</div>
+          <div class="dek">Row count is a poor proxy for sample size when the epitope distribution is heavily skewed. Measured by Shannon diversity, a 1,632,614-row training set carries the epitope variety of roughly sixty, and 92% of its epitopes contain no positive examples.</div>
           <div class="ptags"><span>effective sample size</span><span>Hill numbers</span><span>benchmarks</span></div>
         </div>
       </div>
       <div class="post" data-cat="cs">
         <div class="num">2.</div>
         <div>
-          <div class="ptitle"><a href="specialists-still-win.html">AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</a></div>
+          <div class="ptitle"><a href="specialists-still-win.html">What ROC-AUC Measures, and What Negative Sampling Does to It</a></div>
           <div class="meta">December 2026 &middot; 4 min read</div>
-          <div class="dek">ROC-AUC is exactly the Mann–Whitney U statistic. That identity explains two failures: it does not move when classes are imbalanced, and it rewards you for easy negatives. On a standard TCR–peptide set, a model scores 0.991 against the shipped negatives and 0.638 against properly shuffled ones.</div>
+          <div class="dek">ROC-AUC is the Mann–Whitney U statistic, which accounts for two of its properties: invariance to class imbalance, and sensitivity to how negative examples were constructed. On a standard TCR–peptide set the same classifier scores 0.991 against the shipped negatives and 0.638 against randomly re-paired ones.</div>
           <div class="ptags"><span>AUC</span><span>Mann–Whitney</span><span>label leakage</span></div>
         </div>
       </div>
       <div class="post" data-cat="math">
         <div class="num">1.</div>
         <div>
-          <div class="ptitle"><a href="soft-labels-knowledge-distillation.html">The Distillation Gradient, and Why T² Is Not a Detail</a></div>
+          <div class="ptitle"><a href="soft-labels-knowledge-distillation.html">The Distillation Gradient and the Role of T²</a></div>
           <div class="meta">December 2026 &middot; 4 min read</div>
           <div class="dek">Differentiate the distillation loss and two things fall out: the gradient is a plain difference of softened probabilities, and as the temperature rises it converges on matching logits directly. Both are worth seeing, and the second explains the factor everyone copies without knowing why.</div>
           <div class="ptags"><span>knowledge distillation</span><span>KL divergence</span><span>gradients</span></div>

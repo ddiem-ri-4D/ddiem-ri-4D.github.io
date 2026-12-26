@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You · Pham Nguyen My Diem</title>
+  <title>What ROC-AUC Measures, and What Negative Sampling Does to It · Pham Nguyen My Diem</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -308,20 +308,20 @@
     </aside>
 
     <main class="article">
-      <h1>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</h1>
+      <h1>What ROC-AUC Measures, and What Negative Sampling Does to It</h1>
       <div class="postmeta">December 2026 &middot; 4 min read &middot; AUC &middot; Mann–Whitney &middot; label leakage</div>
-<p class="lede">The area under the ROC curve is exactly the probability that a random positive outscores a random negative. Not approximately — exactly. Hold that, and both of AUC's famous failures become arithmetic rather than folklore. Then I will show you what the second one is doing to a dataset you have probably used.</p>
+<p class="lede">The area under the ROC curve is the probability that a randomly chosen positive receives a higher score than a randomly chosen negative. This is an identity rather than an approximation, and it accounts for two well-known properties of the statistic. The second of them has a visible effect on a widely used TCR–peptide dataset.</p>
 
 <h2>The identity</h2>
 
 $$\mathrm{AUC} = \mathbb{P}(S^+ > S^-) + \tfrac12\mathbb{P}(S^+ = S^-),
 \qquad \widehat{\mathrm{AUC}} = \frac{U}{n_+ n_-},$$
 
-<p>with \(U\) the Mann–Whitney statistic. These are one quantity, not two that happen to agree: on the same scores <code>roc_auc_score</code> returns 0.762533 and \(U/(n_+n_-)\) returns 0.762533.</p>
+<p>with \(U\) the Mann–Whitney statistic. These are the same quantity rather than two that coincide numerically: on identical scores <code>roc_auc_score</code> returns 0.762533, as does \(U/(n_+n_-)\).</p>
 
-<p>Two consequences, and the second is the interesting one.</p>
+<p>Two consequences follow.</p>
 
-<h2>Consequence 1: imbalance does not move it</h2>
+<h2>Invariance to class balance</h2>
 
 <p>The statistic averages over all \(n_+ n_-\) pairs. Adding negatives from the same distribution adds terms with the same mean. AUC is therefore invariant to prevalence — while precision is not:</p>
 
@@ -329,7 +329,7 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 
 <p>The training set I will use below runs at 34,380 positives against 1,598,234 negatives: a ratio of 1 : 46.5, prevalence <b>2.106%</b>. At that prevalence a classifier with FPR 5% and TPR 80% has precision 0.27 — and whatever AUC it had at balance.</p>
 
-<p>Drag the ratio below, or press the button to jump to the real 46.5, and watch the left panel sit still while the right one falls.</p>
+<p>Varying the ratio below leaves the left panel essentially unchanged while the right one declines; the button sets it to the observed 46.5.</p>
 
 
 <div class="widget" id="w-auc">
@@ -356,11 +356,11 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 </div>
 
 
-<h2>Consequence 2: easier negatives raise it</h2>
+<h2>Sensitivity to the choice of negatives</h2>
 
-<p>\(\mathbb{P}(S^+>S^-)\) depends on where \(S^-\) comes from. Change the source of your negatives and you change the quantity, while the metric's name and range stay the same.</p>
+<p>\(\mathbb{P}(S^+>S^-)\) depends on where \(S^-\) comes from. Changing the source of the negatives changes the quantity being reported, while the name and range of the metric remain the same.</p>
 
-<p>So I ran it. Same features — BLOSUM62 on CDR3b and epitope — same random forest, same 70/30 split. Only the negatives differ.</p>
+<p>The comparison is straightforward to run: identical features (BLOSUM62 on CDR3b and epitope), identical classifier and identical 70/30 split, varying only the source of the negative examples.</p>
 
 <table class="num">
 <tr><th>negatives used</th><th>ROC-AUC</th><th>equivalent separation</th></tr>
@@ -368,9 +368,9 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 <tr><td>the same positives, re-paired at random</td><td class="mono">0.6383</td><td class="mono">0.50 sd</td></tr>
 </table>
 
-<p>I expected a gap. I expected it in the other direction — shuffled pairs being the <em>easier</em> problem. It is the reverse, and by a lot.</p>
+<p>A gap was expected; its direction was not. Shuffled pairs might plausibly have been the easier problem, and they are substantially the harder one.</p>
 
-<h2>Why the shipped negatives are trivial</h2>
+<h2>Why the shipped negatives separate so readily</h2>
 
 <p>The dataset carries a <code>src</code> column recording which database each row came from. Cross-tabulating it against the label:</p>
 
@@ -388,7 +388,7 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 <p>Source and label are almost perfectly confounded. One source supplies 1,463,832 negatives and <b>eight</b> positives; three others supply positives and nothing else. Any feature correlated with provenance is a feature correlated with the label.</p>
 </div>
 
-<p>And such a feature is easy to find. The epitope length distributions differ sharply between the classes:</p>
+<p>Such a feature is readily identified. The epitope length distributions differ markedly between the classes:</p>
 
 <table class="num">
 <tr><th>epitope length</th><th>share of positives</th><th>share of negatives</th></tr>
@@ -397,30 +397,30 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 <tr><td class="mono">11</td><td class="mono">16.5%</td><td class="mono">1.3%</td></tr>
 </table>
 
-<p>An 11-mer is twelve times more likely to be a positive than a negative. Counting residues in the peptide gets you a long way before any immunology is involved.</p>
+<p>An 11-mer is roughly twelve times more likely to be positive than negative, so peptide length alone carries considerable discriminative power before any immunological signal is considered.</p>
 
 <p>Meanwhile the receptor side carries almost nothing. Mean CDR3b length is 12.67 for positives and 12.60 for negatives. The amino acid composition of the two classes differs by a total variation distance of <b>0.0142</b> — effectively the same distribution.</p>
 
 <p>That asymmetry lines up exactly with <a href="aced-the-test-failed-the-exam.html">what the geometry said</a>: the receptor axis carries little information about the label, and everything that matters is happening on the epitope axis. Here it is happening for the wrong reason.</p>
 
-<h2>So what does 0.638 mean?</h2>
+<h2>Interpreting 0.638</h2>
 
-<p>It is the honest number for this feature set: strip the provenance signal and BLOSUM-encoded sequence pairs separate real binders from plausible non-binders at about half a standard deviation. That is a modest but real effect, and it is roughly what the unseen-peptide benchmarks report once they control for the same thing
+<p>This is the figure for the feature set in question once provenance is removed: BLOSUM-encoded sequence pairs separate genuine binders from plausible non-binders by approximately half a standard deviation. The effect is modest but real, and broadly consistent with what the unseen-peptide benchmarks report under comparable controls
 <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>.</p>
 
-<p>It is not an argument that the published models are worthless — they use far better features than I did here, and the ones that generalise do so for real reasons. It is an argument that a number reported against the shipped negatives is not measuring what its name says.</p>
+<p>This does not imply that published models lack merit; they use considerably richer features than the baseline used here, and those that generalise do so for substantive reasons. It does imply that a figure reported against the shipped negatives measures something other than what its name suggests.</p>
 
-<h2>What to report</h2>
+<h2>Recommendations</h2>
 
-<p><b>Check whether your source column predicts your label.</b> One cross-tabulation. If it does, every result is suspect until you have shown the model is not using it. This took me one line and I have never seen it in a paper.</p>
+<p><b>Test whether provenance predicts the label.</b> A single cross-tabulation suffices. Where it does, results remain provisional until the model has been shown not to exploit it. The check is inexpensive and, as far as I have seen, rarely reported.</p>
 
-<p><b>Name the negative-generation strategy in the results, not the appendix.</b> The difference between 0.991 and 0.638 here is larger than the difference between any two methods in the literature.</p>
+<p><b>State the negative-generation strategy in the results rather than the appendix.</b> The difference between 0.991 and 0.638 exceeds the margin separating any two methods in this literature.</p>
 
 <p><b>Report average precision with the prevalence.</b> Average precision without prevalence is uninterpretable, because the prevalence <em>is</em> its chance baseline.</p>
 
-<p><b>Report AUC against two negative sets.</b> The gap between them measures how much of your performance is provenance. I would rather know that number than another decimal place of the first one.</p>
+<p><b>Report AUC against two negative sets.</b> The difference between them quantifies the share of apparent performance attributable to provenance, which is more informative than a further decimal place on either figure alone.</p>
 
-<p>A metric is a question. Make sure you know which one you asked.</p>
+<p>Every evaluation metric encodes a specific question. It is worth being explicit about which one has been asked.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
@@ -431,7 +431,7 @@ $$\text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\math
 <li>Pham M-D N. et al. epiTCR-KDA. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="your-dataset-is-sixty-epitopes.html">Previous<small>Your 1.6 Million Rows Are Sixty Epitopes</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>The Distillation Gradient, and Why T² Is Not a Detail</small></a></div>
+      <div class="pager"><a href="your-dataset-is-sixty-epitopes.html">Previous<small>Effective Sample Size in TCR–Peptide Datasets</small></a><a href="soft-labels-knowledge-distillation.html">Next<small>The Distillation Gradient and the Role of T²</small></a></div>
     </main>
   </div>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Generalisation Gap Is Not Where I Thought It Was · Pham Nguyen My Diem</title>
+  <title>Locating the Generalisation Gap in TCR–Peptide Models · Pham Nguyen My Diem</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -308,11 +308,11 @@
     </aside>
 
     <main class="article">
-      <h1>The Generalisation Gap Is Not Where I Thought It Was</h1>
+      <h1>Locating the Generalisation Gap in TCR–Peptide Models</h1>
       <div class="postmeta">December 2026 &middot; 5 min read &middot; concentration of measure &middot; intrinsic dimension &middot; generalisation</div>
-<p class="lede">Here is a prediction I would have made confidently a month ago: in a TCR–peptide model, test examples whose epitope was never seen in training should sit measurably further from the training data in feature space. That distance would explain the AUC gap. I finally measured it, on the 1,632,614 training rows epiTCR-KDA actually ships. The prediction is wrong, and the way it is wrong is more interesting than if it had been right.</p>
+<p class="lede">A natural hypothesis about TCR–peptide models is that test examples whose epitope never appeared in training sit further from the training data in feature space, and that this distance accounts for the drop in AUC. The hypothesis is testable on the 1,632,614 training rows published with epiTCR-KDA. It does not hold, and the manner of its failure is informative.</p>
 
-<h2>First, what "far" means in 380 dimensions</h2>
+<h2>What "far" means in 380 dimensions</h2>
 
 <p>Before any measurement, the scale. Let \(\mathbf{u},\mathbf{v}\) be independent and uniform on the unit sphere \(S^{d-1}\). Fix \(\mathbf{v}=\mathbf{e}_1\) by rotational invariance and write \(\mathbf{u}=\mathbf{x}/\lVert\mathbf{x}\rVert\) with \(\mathbf{x}\sim\mathcal{N}(0,I_d)\). The slice of the sphere at height \(c\) is a sphere \(S^{d-2}\) of radius \(\sqrt{1-c^2}\), which after normalising gives</p>
 
@@ -334,11 +334,11 @@ $$f_d(c) = \frac{(1-c^2)^{\frac{d-3}{2}}}{B\!\left(\tfrac12,\tfrac{d-1}{2}\right
 <p>On the receptor axis, sequences whose epitope the model has never encountered are <b>no further from the training set</b> than sequences whose epitope it has seen thousands of times. 0.894 against 0.900 — and the unseen ones are, if anything, marginally closer.</p>
 </div>
 
-<p>Which, once said out loud, is obvious. CDR3b sequences come from human repertoires. A receptor that binds a novel epitope is still a V(D)J rearrangement with the same length distribution, the same conserved motifs, the same germline-encoded flanks. Nothing about the epitope it happens to bind moves it anywhere in sequence space.</p>
+<p>In retrospect this is what one should expect. CDR3b sequences are drawn from human repertoires, and a receptor binding a novel epitope remains a V(D)J rearrangement with the same length distribution, conserved motifs and germline-encoded flanks as any other. The identity of its cognate epitope does not displace it within sequence space.</p>
 
 <p>The epitope axis is a different story: 1.000 for seen epitopes, because they are literally present in the training set, against 0.727 for unseen ones. Both are far above the chance level of 0.186, so unseen epitopes are not strange — they are just not the same.</p>
 
-<p>Switch the axis in the figure and watch the two distributions move from exactly overlapping to clearly apart.</p>
+<p>Switching the axis in the figure below moves the two distributions from near-complete overlap to clear separation.</p>
 
 
 <div class="widget" id="w-nn">
@@ -359,7 +359,7 @@ $$f_d(c) = \frac{(1-c^2)^{\frac{d-3}{2}}}{B\!\left(\tfrac12,\tfrac{d-1}{2}\right
 </div>
 
 
-<h2>Why 0.727 is still enough to hurt</h2>
+<h2>Why a median of 0.727 still matters</h2>
 
 <p>A median of 0.727 does not sound far. The reason it matters comes back to the dimension — but not the ambient one.</p>
 
@@ -375,23 +375,23 @@ $$\hat d = \frac{n}{\sum_i \log \mu_i},$$
 
 <p>So the data occupies something like a ten-dimensional manifold sitting inside a 380-dimensional box. That is why nearest neighbours are at 0.89 rather than the 0.15 a uniform sphere would give — and it is also why the earlier arithmetic about needing exponentially many samples does not bite as hard as the ambient dimension suggests. At \(d_{\text{eff}} \approx 10\), covering the space is merely hard rather than hopeless.</p>
 
-<p>But that argument applies to the receptor axis, where the manifold is well sampled. On the epitope axis it does not, for a reason that has nothing to do with geometry: the training set contains 2,000 distinct epitopes, and <a href="your-dataset-is-sixty-epitopes.html">by any reasonable accounting it behaves like about sixty</a>. A manifold you have sampled at sixty points is not a manifold you can interpolate on.</p>
+<p>But that argument applies to the receptor axis, where the manifold is well sampled. On the epitope axis it does not, for a reason that has nothing to do with geometry: the training set contains 2,000 distinct epitopes, and <a href="your-dataset-is-sixty-epitopes.html">by any reasonable accounting it behaves like about sixty</a>. A manifold sampled at sixty points does not support interpolation.</p>
 
-<h2>What I would do differently</h2>
+<h2>Practical consequences</h2>
 
-<p>The practical conclusions change once the gap is located properly.</p>
+<p>Locating the gap on the epitope axis changes several practical conclusions.</p>
 
-<p><b>Similarity filtering on the receptor side is close to useless.</b> If you are building a "hard" test split by removing test receptors that resemble training receptors, the numbers above say you are removing almost nothing, because essentially every receptor resembles some training receptor. Split on epitopes instead, which is what the IMMREP benchmarks do
+<p><b>Similarity filtering on the receptor side removes very little.</b> Constructing a harder test split by excluding test receptors that resemble training receptors has limited effect, since by these measurements nearly every receptor has a close training neighbour regardless of its epitope. Splitting on epitopes is the more informative constraint, and is the approach taken by the IMMREP benchmarks
 <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>.</p>
 
-<p><b>Report the epitope-side distance, not an undifferentiated one.</b> A single "similarity to training set" histogram pooled over both axes hides exactly the quantity that matters. Two columns, not one.</p>
+<p><b>Report distances separately for the two axes.</b> A single similarity histogram pooled across receptor and epitope obscures the component that carries the signal.</p>
 
 <p><b>Spend representation effort on the epitope.</b> This reframes why structural encodings help. Their advantage is not that they describe receptors better; it is that they place <em>epitopes</em> that differ as strings near each other when they present similar surfaces — which is the only axis where the model is actually extrapolating. The same logic applies to borrowing a protein language model's embedding
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13045841/" target="_blank" rel="noopener">[2]</a>,
 and to scoring ensembles of predicted complexes rather than sequences
 <a href="https://www.researchgate.net/publication/410633916_Ensembles_of_in_silico_structures_enable_T_cell_peptide-MHC_binding_prediction" target="_blank" rel="noopener">[3]</a>.</p>
 
-<p>I had the right instinct and the wrong axis. The measurement took twenty minutes and I should have run it two years ago.</p>
+<p>The underlying intuition was sound; the axis was not. The measurement is inexpensive, and is worth running before interpreting any similarity-based diagnostic.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
@@ -403,7 +403,7 @@ and to scoring ensembles of predicted complexes rather than sequences
 <li>Pham M-D N. et al. epiTCR-KDA. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="your-dataset-is-sixty-epitopes.html">Next<small>Your 1.6 Million Rows Are Sixty Epitopes</small></a></div>
+      <div class="pager"><a href="your-dataset-is-sixty-epitopes.html">Next<small>Effective Sample Size in TCR–Peptide Datasets</small></a></div>
     </main>
   </div>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Distillation Gradient, and Why T² Is Not a Detail · Pham Nguyen My Diem</title>
+  <title>The Distillation Gradient and the Role of T² · Pham Nguyen My Diem</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -308,9 +308,9 @@
     </aside>
 
     <main class="article">
-      <h1>The Distillation Gradient, and Why T² Is Not a Detail</h1>
+      <h1>The Distillation Gradient and the Role of T²</h1>
       <div class="postmeta">December 2026 &middot; 4 min read &middot; knowledge distillation &middot; KL divergence &middot; gradients</div>
-<p class="lede">Nearly every distillation implementation multiplies the soft-target loss by \(T^2\). Nearly every one of them copies the line from somewhere else. It is worth half a page of calculus to see where it comes from, because the derivation also hands you the more interesting result: at high temperature, distillation stops being about probabilities at all and becomes plain regression on logits.</p>
+<p class="lede">Most distillation implementations multiply the soft-target loss by \(T^2\), generally following prior code rather than a stated argument. The factor has a short derivation, and that derivation yields a second result worth having: at high temperature the objective ceases to concern probabilities and reduces to regression on logits.</p>
 
 <h2>Setting up</h2>
 
@@ -338,11 +338,11 @@ $$\frac{\partial \mathcal{L}}{\partial z_k}
 
 $$\boxed{\;\frac{\partial \mathcal{L}}{\partial z_k} \;=\; T\,(q_k - p_k)\;}$$
 
-<p>That is the whole thing. The gradient is the gap between the softened student and softened teacher, scaled by \(T\) — the same clean form as ordinary softmax cross-entropy, with soft targets in place of a one-hot vector. I verified this against central differences: the largest disagreement is \(1.7\times10^{-9}\) at \(T=1\) and \(3.6\times10^{-6}\) at \(T=100\), which is finite-difference error, not a discrepancy.</p>
+<p>The gradient is therefore the difference between the softened student and teacher distributions, scaled by \(T\): the same form as ordinary softmax cross-entropy, with soft targets replacing a one-hot vector. Checked against central differences, the largest disagreement is \(1.7\times10^{-9}\) at \(T=1\) and \(3.6\times10^{-6}\) at \(T=100\), consistent with finite-difference error.</p>
 
-<h2>Now take T large</h2>
+<h2>The high-temperature limit</h2>
 
-<p>Here is the part worth the algebra. For large \(T\) the exponents \(z_i/T\) are small, so expand:</p>
+<p>The expansion is where the second result appears. For large \(T\) the exponents \(z_i/T\) are small, so</p>
 
 $$e^{z_i/T} \approx 1 + \frac{z_i}{T} + O(T^{-2}), \qquad
 Z \approx K + \frac{1}{T}\sum_j z_j .$$
@@ -373,13 +373,13 @@ $$\frac{\partial \mathcal{L}}{\partial z_k} \;\approx\; T \cdot \frac{1}{KT}\Big
 
 <p>It falls off like \(1/T\), as the expansion says it should.</p>
 
-<h2>So why T²?</h2>
+<h2>The role of the T² factor</h2>
 
 <p>Now the factor is obvious. Without it, the loss would be \(\mathrm{KL}(p\|q)\) and the gradient would be</p>
 
 $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 
-<p>and in the high-\(T\) regime \(q_k - p_k\) is itself \(O(1/T)\) — so the gradient vanishes as \(1/T^2\). Raise the temperature to get more informative soft targets and you simultaneously turn the gradient off.</p>
+<p>and in the high-\(T\) regime \(q_k - p_k\) is itself \(O(1/T)\) — so the gradient vanishes as \(1/T^2\). Raising the temperature to obtain more informative soft targets therefore suppresses the gradient at the same time.</p>
 
 <p>Measured on a random pair of logit vectors:</p>
 
@@ -391,11 +391,11 @@ $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 <tr><td class="mono">8</td><td class="mono">0.013</td><td class="mono">0.817</td></tr>
 </table>
 
-<p>A 58-fold collapse from \(T=1\) to \(T=8\) in one column; essentially constant in the other. The \(T^2\) is not cosmetic — without it, your mixing weight \(\alpha\) silently changes meaning every time you touch the temperature, and a sweep over \(T\) is confounded with a sweep over how much the soft targets count at all.</p>
+<p>One column falls by a factor of 58 between \(T=1\) and \(T=8\); the other is essentially constant. Without the \(T^2\) factor the mixing weight \(\alpha\) changes meaning whenever the temperature is altered, so a sweep over \(T\) is confounded with a sweep over the effective weight on the soft targets.</p>
 
-<h2>Watch it happen</h2>
+<h2>The gradient across temperatures</h2>
 
-<p>Drag the temperature. The top panel is the teacher and student distributions at that \(T\); the bottom is the gradient on each student logit, with the dashed lines marking the logit-matching limit. Watch the bars converge onto the dashes as \(T\) grows, and watch the "without T²" readout fall off a cliff while the other holds steady.</p>
+<p>The temperature control below sets \(T\). The upper panel shows the teacher and student distributions at that temperature; the lower panel shows the gradient on each student logit, with dashed lines marking the logit-matching limit. The bars converge on the dashed values as \(T\) increases, while the readout without the \(T^2\) factor declines sharply and the one with it remains stable.</p>
 
 
 <div class="widget" id="w-kd">
@@ -416,13 +416,13 @@ $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 </div>
 
 
-<h2>What it means for small-data biology</h2>
+<h2>Implications for small-data settings</h2>
 
-<p>The logit-matching result reframes what distillation is doing, and the reframing matters when labels are scarce and noisy — which, in binding data, they always are.</p>
+<p>The logit-matching result changes how the objective should be understood, which matters where labels are scarce and noisy, as they generally are in binding data.</p>
 
 <p>Training on hard labels is classification. Training on high-temperature soft targets is <em>regression onto a teacher's real-valued confidence</em>. A regression target carries more information per example than a binary one, and it carries the teacher's uncertainty, which is precisely what you want when a training label was derived from an assay that disagrees with other assays.</p>
 
-<p>Moderate temperatures sit between the two: enough softening to reveal class structure, not so much that the decision boundary has been averaged away. The derivation does not tell you where the optimum is — that depends on how many classes you have and how confident the teacher is — but it does tell you that a trade-off exists at all, which is why "softer is always better" is wrong and why \(T\) is worth sweeping rather than guessing.</p>
+<p>Moderate temperatures sit between the two: enough softening to reveal class structure, not so much that the decision boundary has been averaged away. The derivation does not locate the optimum, which depends on the number of classes and on how confident the teacher is, but it does establish that a trade-off exists, which is why "softer is always better" fails and why \(T\) merits a sweep rather than a guess.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
@@ -432,7 +432,7 @@ $$\frac{\partial}{\partial z_k}\,\mathrm{KL}(p\|q) = \frac{q_k - p_k}{T},$$
 <li>Pham M-D N. et al. epiTCR-KDA: knowledge distillation model on dihedral angles for TCR–peptide prediction. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="specialists-still-win.html">Previous<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
+      <div class="pager"><a href="specialists-still-win.html">Previous<small>What ROC-AUC Measures, and What Negative Sampling Does to It</small></a></div>
     </main>
   </div>
 

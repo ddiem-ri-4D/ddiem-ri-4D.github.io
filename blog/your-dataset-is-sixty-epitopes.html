@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your 1.6 Million Rows Are Sixty Epitopes · Pham Nguyen My Diem</title>
+  <title>Effective Sample Size in TCR–Peptide Datasets · Pham Nguyen My Diem</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E&#127891;%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -308,15 +308,15 @@
     </aside>
 
     <main class="article">
-      <h1>Your 1.6 Million Rows Are Sixty Epitopes</h1>
+      <h1>Effective Sample Size in TCR–Peptide Datasets</h1>
       <div class="postmeta">December 2026 &middot; 4 min read &middot; effective sample size &middot; Hill numbers &middot; benchmarks</div>
-<p class="lede">The training set published with epiTCR-KDA has 1,632,614 rows and 2,000 distinct epitopes. Both numbers are true and both are misleading. The quantity that governs what a model can learn is neither of them, and when you compute it you get <b>60.3</b>.</p>
+<p class="lede">The training set published with epiTCR-KDA contains 1,632,614 rows across 2,000 distinct epitopes. Neither figure describes the amount of independent information available to a model. A diversity-weighted count puts that closer to <b>60</b>.</p>
 
-<p>This is not a criticism of that dataset in particular — it is assembled from the same public sources everyone uses, and it is larger and better curated than most. That is rather the point.</p>
+<p>The observation is not specific to this dataset. It is assembled from the same public sources as its contemporaries and is larger and more carefully curated than most, which is what makes it a reasonable subject for the measurement.</p>
 
 <h2>Effective counts</h2>
 
-<p>Ecology solved this problem decades ago, because "how many species are in this forest" has the same defect as "how many epitopes are in this dataset": a species represented by one individual should not count the same as one represented by ten thousand. The standard answer is the family of Hill numbers. For relative frequencies \(p_i\),</p>
+<p>Ecology has a standard treatment of this problem, since "how many species are in this forest" shares the defect of "how many epitopes are in this dataset": a type represented by a single observation should not be counted equally with one represented by ten thousand. The usual device is the family of Hill numbers. For relative frequencies \(p_i\),</p>
 
 $$^{q}D = \left(\sum_{i=1}^{S} p_i^{\,q}\right)^{\frac{1}{1-q}},$$
 
@@ -324,7 +324,7 @@ $$^{q}D = \left(\sum_{i=1}^{S} p_i^{\,q}\right)^{\frac{1}{1-q}},$$
 
 $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 
-<p>The parameter \(q\) sets how much weight rare types get. At \(q=0\) they count fully and you recover raw richness. At \(q=1\) each type is weighted by its own frequency. At \(q=2\) you get the inverse Simpson index, dominated by the common ones.</p>
+<p>The parameter \(q\) sets how much weight rare types get. At \(q=0\) they count fully, recovering raw richness. At \(q=1\) each type is weighted by its own frequency. At \(q=2\) the expression gives the inverse Simpson index, dominated by the common types.</p>
 
 <p>The interpretation is the useful part: \(^{q}D\) is the number of <em>equally abundant</em> types that would give the same diversity. It converts a skewed distribution into an equivalent balanced one.</p>
 
@@ -340,7 +340,7 @@ $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 <tr><td class="mono">4</td><td class="mono">33.3</td><td>—</td></tr>
 </table>
 
-<p>Drag \(q\) and watch where the cut lands on the rank–abundance curve.</p>
+<p>The control below varies \(q\) and marks the corresponding position on the rank–abundance curve.</p>
 
 
 <div class="widget" id="w-hill">
@@ -360,13 +360,13 @@ $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 </div>
 
 
-<p>The curve has two regimes, and the shoulder between them is severe: a few dozen epitopes with tens of thousands of rows each, then a cliff. Seventeen epitopes account for half the dataset. Twenty-six account for 80%.</p>
+<p>The curve has two regimes separated by an abrupt shoulder: several dozen epitopes with tens of thousands of rows each, followed by a steep decline. Seventeen epitopes account for half the dataset and twenty-six for 80%.</p>
 
-<h2>Now restrict to the rows that carry signal</h2>
+<h2>Restricting to the positive examples</h2>
 
 <p>Negatives teach a binding model comparatively little; the positives are where the information is. There are 34,380 of them, spread over <b>155 epitopes</b>, with \(^{1}D = 48.0\).</p>
 
-<p>And the complement of that number is the one I did not expect:</p>
+<p>The complement of that figure is the more consequential one:</p>
 
 <div class="callout">
 <p><b>1,845 of the 2,000 training epitopes — 92.2% — contain not a single positive example.</b> They account for 331,244 rows, 20.3% of the training set. For every one of those epitopes, the only thing a model can possibly learn is that the correct answer is always no.</p>
@@ -376,7 +376,7 @@ $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 
 <h2>Where the shape comes from</h2>
 
-<p>The rank–abundance curve is not the shape you would get from any natural process, and the top of the table says why. Here are the largest epitopes with their positive and negative counts:</p>
+<p>The rank–abundance curve does not resemble the output of any natural process, and the head of the table indicates why. Here are the largest epitopes with their positive and negative counts:</p>
 
 <table class="num">
 <tr><th>epitope</th><th>rows</th><th>positives</th><th>negatives</th></tr>
@@ -388,13 +388,13 @@ $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 <tr><td class="mono">SLEGGGLGY</td><td class="mono">50,175</td><td class="mono">0</td><td class="mono">50,175</td></tr>
 </table>
 
-<p>Look at the negative column. Across the 29 epitopes with more than 40,000 rows, the negative counts have mean 50,482 and standard deviation 2,341 — a coefficient of variation of <b>4.6%</b>. Meanwhile the positives for those same epitopes range from 0 to 172.</p>
+<p>Across the 29 epitopes with more than 40,000 rows, the negative counts have mean 50,482 and standard deviation 2,341, a coefficient of variation of <b>4.6%</b>. The positive counts for those same epitopes range from 0 to 172.</p>
 
-<p>Negatives were generated to a fixed quota of roughly fifty thousand per epitope. That is a reasonable engineering decision and it is stated plainly in the papers. But it means the abundance structure of the dataset is an artefact of the generation script, not a property of immunology, and that an epitope's prominence in the training set carries no information about its prominence anywhere else.</p>
+<p>Negatives were generated to a fixed quota of approximately fifty thousand per epitope, a reasonable construction choice that the papers state plainly. It does mean that the abundance structure of the dataset reflects the generation procedure rather than any immunological quantity, and that an epitope's prominence in the training set carries no information about its prominence elsewhere.</p>
 
-<h2>What this costs</h2>
+<h2>Consequences for evaluation</h2>
 
-<p>Three things follow, and the third is the one I keep thinking about.</p>
+<p>Three consequences follow.</p>
 
 <p><b>Confidence intervals should be computed over epitopes, not rows.</b> A standard error of \(1/\sqrt{1.6\times10^6}\) is not the uncertainty on anything. The unit of independent information is closer to the epitope, and there are about sixty of those. That changes error bars by two orders of magnitude.</p>
 
@@ -402,9 +402,9 @@ $$^{1}D = \exp\left(-\sum_i p_i \log p_i\right).$$
 <a href="https://www.researchgate.net/publication/403435358_IMMREP25_Unseen_Peptides" target="_blank" rel="noopener">[1]</a>,
 and it is why reported numbers dropped when they adopted it.</p>
 
-<p><b>A model comparison on this data has roughly the power of an experiment with sixty samples.</b> Two methods differing by 0.01 AUC are not distinguishable, and most published comparisons differ by less than that. The gap between reported performance and real-world performance in this field is, I suspect, mostly this.</p>
+<p><b>A model comparison on this data has approximately the statistical power of an experiment with sixty samples.</b> Methods differing by 0.01 AUC are not reliably distinguishable, and many published comparisons fall below that margin. This may account for a substantial part of the discrepancy between reported and observed performance in the field.</p>
 
-<p>None of this is fixed by collecting more rows for the epitopes already present. \(^{1}D\) barely moves when you deepen an existing type; it moves when you add new ones. The field needs more epitopes, not more pairs — and that is an experimental problem, not a computational one.</p>
+<p>Additional rows for epitopes already represented do not address any of this. \(^{1}D\) is largely insensitive to deepening an existing type and responds principally to the addition of new ones. The binding constraint is epitope coverage rather than pair count, which makes it an experimental problem rather than a computational one.</p>
 
 <div class="refs">
 <h2>Notes and references</h2>
@@ -415,7 +415,7 @@ and it is why reported numbers dropped when they adopted it.</p>
 <li>Pham M-D N. et al. epiTCR-KDA. <i>Bioinformatics Advances</i>, 2024. <a href="https://doi.org/10.1093/bioadv/vbae190" target="_blank" rel="noopener">doi:10.1093/bioadv/vbae190</a></li>
 </ol>
 </div>
-      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>The Generalisation Gap Is Not Where I Thought It Was</small></a><a href="specialists-still-win.html">Next<small>AUC Is a Rank Statistic, Which Is Why It Keeps Lying to You</small></a></div>
+      <div class="pager"><a href="aced-the-test-failed-the-exam.html">Previous<small>Locating the Generalisation Gap in TCR–Peptide Models</small></a><a href="specialists-still-win.html">Next<small>What ROC-AUC Measures, and What Negative Sampling Does to It</small></a></div>
     </main>
   </div>
 
