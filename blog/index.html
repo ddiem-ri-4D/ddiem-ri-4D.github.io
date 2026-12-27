@@ -289,6 +289,25 @@
       border-bottom:1.5px solid var(--border) }
     .article table.num td.mono { font-variant-numeric:tabular-nums }
 
+    /* The pager markup shipped without any light-theme rules, so the label
+       and the title ran together on one line. */
+    .pager { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:2.8rem 0 0;
+      padding-top:1.5rem; border-top:1px solid var(--border) }
+    .pager a { display:block; padding:.85rem 1rem; border:1px solid var(--border);
+      border-radius:6px; text-decoration:none; background:transparent;
+      transition:border-color .15s, box-shadow .15s, transform .15s }
+    .pager a:hover { border-color:var(--accent); box-shadow:0 2px 10px rgba(0,0,0,.07);
+      transform:translateY(-1px) }
+    .pager a span { display:block; font-size:.72rem; letter-spacing:.07em;
+      text-transform:uppercase; color:var(--muted) }
+    .pager a small { display:block; margin-top:.4rem; font-size:.95rem; line-height:1.45;
+      color:var(--link); font-weight:600 }
+    .pager a.next { grid-column:2; text-align:right }
+    .pager a.prev { grid-column:1 }
+    @media (max-width:560px) {
+      .pager { grid-template-columns:1fr }
+      .pager a.next, .pager a.prev { grid-column:1; text-align:left }
+    }
     .refs { margin-top:2.8rem; padding-top:1.2rem; border-top:1px solid var(--border); font-size:.88rem }
     .refs h2 { border:none; margin:0 0 .7rem; font-size:1.08rem; padding:0 }
     .refs ol { padding-left:1.25rem; color:var(--muted) }
@@ -305,6 +324,7 @@
     html[data-theme="dark"] .post ul.tags li, html[data-theme="dark"] .article code,
     html[data-theme="dark"] .article pre { background:#22272c; color:#c9ced3 }
     html[data-theme="dark"] .post .ptitle a { color:#eef0f2 }
+    html[data-theme="dark"] .pager, html[data-theme="dark"] .pager a { border-color:#2c3238 }
     html[data-theme="dark"] .post ul.tags li { background:#1f3b44; color:#6cc4dc; border-color:#2f5a68 }
     html[data-theme="dark"] .article .callout { background:rgba(108,196,220,.08) }
     html[data-theme="dark"] .fig figcaption b.fignum { color:#eef0f2 }
